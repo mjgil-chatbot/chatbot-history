@@ -16,19 +16,19 @@ pub(super) fn gc(
     workspace: &PathBuf,
     store: &mut SqliteStore,
 ) -> Result<String, String> {
-    let session_res = store
-        .resolve_active_session(workspace.to_str().unwrap_or("."))
-        .map_err(|e| e.to_string())?;
-
     let mut options = GcOptions::new();
     if execute {
         options = options.with_execute();
     }
-    for protected_id in protected {
-        if let Ok(checkpoint_id) = protected_id.parse::<CheckpointId>() {
-            options = options.protect_checkpoint(checkpoint_id);
-        }
+    for raw in protected {
+        let id = raw
+            .parse::<CheckpointId>()
+            .map_err(|_| format!("Invalid protected checkpoint ID: {}", raw))?;
+        options = options.protect_checkpoint(id);
     }
+    let session_res = store
+        .resolve_active_session(workspace.to_str().unwrap_or("."))
+        .map_err(|e| e.to_string())?;
 
     options = options.protect_session(session_res.session.id);
     if let Some(active_branch) = &session_res.active_branch {
@@ -274,14 +274,24 @@ pub(super) fn verify(
     checkpoint_id: Option<&str>,
     store: &mut SqliteStore,
 ) -> Result<String, String> {
+    let parsed = checkpoint_id
+        .map(|raw| {
+            raw.parse::<CheckpointId>()
+                .map_err(|_| format!("Invalid checkpoint ID: {}", raw))
+        })
+        .transpose()?;
+    if let Some(id) = parsed {
+        store
+            .get_checkpoint(id)
+            .map_err(|e| e.to_string())?
+            .ok_or("Checkpoint not found")?;
+    }
     let mut scanner = StoreIntegrityScanner::new(store);
     let result = scanner.scan().map_err(|e| e.to_string())?;
 
-    match checkpoint_id {
-        Some(checkpoint_id) => {
-            let cp_id: CheckpointId = checkpoint_id
-                .parse()
-                .map_err(|_| format!("Invalid checkpoint ID: {}", checkpoint_id))?;
+    match parsed {
+        Some(cp_id) => {
+            let checkpoint_id = cp_id.to_string();
 
             let checkpoint_issues: Vec<_> = result
                 .issues
@@ -290,7 +300,7 @@ pub(super) fn verify(
                     issue
                         .entity_id
                         .as_ref()
-                        .map(|entity_id| entity_id.contains(checkpoint_id))
+                        .map(|entity_id| entity_id.contains(&checkpoint_id))
                         .unwrap_or(false)
                 })
                 .collect();

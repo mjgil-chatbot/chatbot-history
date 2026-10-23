@@ -106,6 +106,11 @@ impl<'a> StoreIntegrityScanner<'a> {
 
     /// Load all known entities from the store
     pub fn load_known_entities(&mut self) -> Result<(), String> {
+        self.known_sessions.clear();
+        self.known_branches.clear();
+        self.known_checkpoints.clear();
+        self.known_manifests.clear();
+        self.known_blobs.clear();
         let sessions = self.store.list_sessions().map_err(|e| e.to_string())?;
         for session in &sessions {
             self.known_sessions.insert(session.id);
@@ -128,10 +133,38 @@ impl<'a> StoreIntegrityScanner<'a> {
                 .map_err(|e| e.to_string())?;
             for cp in &checkpoints {
                 self.known_checkpoints.insert(cp.id);
-                self.known_manifests.insert(cp.manifest_id);
             }
         }
 
+        // References do not prove that a manifest row exists. Inventory actual
+        // rows so checkpoint diagnostics retain their checkpoint identity.
+        let mut manifests = self
+            .store
+            .connection()
+            .prepare("SELECT id FROM manifests")
+            .map_err(|error| error.to_string())?;
+        let identifiers = manifests
+            .query_map([], |row| row.get::<_, String>(0))
+            .map_err(|error| error.to_string())?;
+        for identifier in identifiers {
+            let identifier = identifier.map_err(|error| error.to_string())?;
+            self.known_manifests.insert(
+                identifier
+                    .parse::<ManifestId>()
+                    .map_err(|error| error.to_string())?,
+            );
+        }
+
+        let mut statement = self
+            .store
+            .connection()
+            .prepare("SELECT hash FROM blobs")
+            .map_err(|e| e.to_string())?;
+        self.known_blobs = statement
+            .query_map([], |row| row.get::<_, String>(0))
+            .map_err(|e| e.to_string())?
+            .collect::<Result<_, _>>()
+            .map_err(|e| e.to_string())?;
         Ok(())
     }
 
@@ -159,19 +192,31 @@ impl<'a> StoreIntegrityScanner<'a> {
     }
 
     fn check_event_checksums(&self, result: &mut IntegrityScanResult) -> Result<(), String> {
-        for session_id in &self.known_sessions {
-            let events = self
-                .store
-                .get_events_since(*session_id, 0)
-                .map_err(|e| e.to_string())?;
-            for event in events {
-                let checksum = event.checksum();
-                if checksum.len() != 64 || !checksum.chars().all(|c| c.is_ascii_hexdigit()) {
-                    result.add_issue(IntegrityIssue::error(
-                        IntegrityCheckType::EventChecksum,
-                        format!("Invalid checksum format for event: {}", checksum),
-                    ));
-                }
+        let mut statement = self.store.connection()
+            .prepare("SELECT session_id, sequence_num, event_data, checksum FROM events ORDER BY session_id, sequence_num")
+            .map_err(|e| e.to_string())?;
+        let records = statement
+            .query_map([], |row| {
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, i64>(1)?,
+                    row.get::<_, String>(2)?,
+                    row.get::<_, String>(3)?,
+                ))
+            })
+            .map_err(|e| e.to_string())?;
+        for record in records {
+            let (session, sequence, data, stored_checksum) = record.map_err(|e| e.to_string())?;
+            let event: ai_history_events::Event =
+                serde_json::from_str(&data).map_err(|e| e.to_string())?;
+            if stored_checksum != event.checksum() {
+                result.add_issue(IntegrityIssue::error(
+                    IntegrityCheckType::EventChecksum,
+                    format!(
+                        "Event checksum mismatch in session {} at sequence {}",
+                        session, sequence
+                    ),
+                ));
             }
         }
         Ok(())
@@ -502,3 +547,6 @@ mod tests {
         assert!(result.passed, "Valid data should pass: {:?}", result.issues);
     }
 }
+
+#[cfg(test)]
+mod regression_tests;

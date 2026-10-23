@@ -42,6 +42,8 @@
 
 use std::fmt;
 
+mod engine;
+
 /// Result of a merge operation
 #[derive(Debug, Clone)]
 pub struct MergeResult {
@@ -153,10 +155,6 @@ pub fn three_way_merge_with_options(
         (base.to_string(), current.to_string(), target.to_string())
     };
 
-    let base_lines: Vec<&str> = base.lines().collect();
-    let current_lines: Vec<&str> = current.lines().collect();
-    let target_lines: Vec<&str> = target.lines().collect();
-
     // If both current and target are identical to base, no changes
     if current == base && target == base {
         return Ok(MergeResult {
@@ -188,7 +186,7 @@ pub fn three_way_merge_with_options(
     }
 
     // Both changed - need to merge
-    let (merged_content, conflicts) = merge_text(&base_lines, &current_lines, &target_lines);
+    let (merged_content, conflicts) = engine::merge_text(&base, &current, &target);
 
     let has_conflicts = !conflicts.is_empty();
 
@@ -205,159 +203,6 @@ pub fn three_way_merge_with_options(
         conflicts,
         has_changes: true,
     })
-}
-
-/// Internal merge using longest common subsequence approach
-fn merge_text(base: &[&str], current: &[&str], target: &[&str]) -> (String, Vec<MergeConflict>) {
-    let mut conflicts = Vec::new();
-    let mut result = Vec::new();
-
-    // Simple merge: take common lines and detect conflicts
-    // Find sequences of lines that are unchanged (exist in all three)
-    let mut base_idx = 0;
-    let mut current_idx = 0;
-    let mut target_idx = 0;
-
-    while base_idx < base.len() || current_idx < current.len() || target_idx < target.len() {
-        // If all three have the same line at current position, it's unchanged
-        if base_idx < base.len()
-            && current_idx < current.len()
-            && target_idx < target.len()
-            && base[base_idx] == current[current_idx]
-            && base[base_idx] == target[target_idx]
-        {
-            // Unchanged line - add to result
-            result.push(base[base_idx].to_string());
-            base_idx += 1;
-            current_idx += 1;
-            target_idx += 1;
-        } else {
-            // Potential conflict or change - find next common line in all three
-            let next_common =
-                find_next_common_line(base, current, target, base_idx, current_idx, target_idx);
-
-            match next_common {
-                Some((base_pos, current_pos, target_pos)) => {
-                    // Lines between current position and next common line are changes
-                    // Check if only one branch changed (simple case) or both (conflict)
-
-                    let current_changed = current_idx < current_pos;
-                    let target_changed = target_idx < target_pos;
-
-                    if current_changed && !target_changed {
-                        // Only current changed - add current's changes
-                        while current_idx < current_pos {
-                            result.push(current[current_idx].to_string());
-                            current_idx += 1;
-                        }
-                    } else if target_changed && !current_changed {
-                        // Only target changed - add target's changes
-                        while target_idx < target_pos {
-                            result.push(target[target_idx].to_string());
-                            target_idx += 1;
-                        }
-                    } else if current_changed && target_changed {
-                        // Both changed - this is a conflict
-                        let conflict = MergeConflict {
-                            base_start: result.len() + 1,
-                            base_end: result.len()
-                                + (current_pos - current_idx)
-                                + (target_pos - target_idx),
-                            base_content: String::new(),
-                            current_content: current[current_idx..current_pos].join("\n"),
-                            target_content: target[target_idx..target_pos].join("\n"),
-                        };
-                        conflicts.push(conflict);
-
-                        // For conflict, include current version
-                        while current_idx < current_pos {
-                            result.push(current[current_idx].to_string());
-                            current_idx += 1;
-                        }
-                        while target_idx < target_pos {
-                            target_idx += 1; // Skip target's version
-                        }
-                    }
-
-                    // Skip base lines up to next common
-                    base_idx = base_pos + 1;
-                    current_idx = current_pos + 1;
-                    target_idx = target_pos + 1;
-
-                    // Add the common line
-                    result.push(base[base_pos].to_string());
-                }
-                None => {
-                    // No more common lines found - check if remaining content differs
-                    let current_remains = current_idx < current.len();
-                    let target_remains = target_idx < target.len();
-
-                    if current_remains && target_remains {
-                        // Both have remaining content - this is a conflict
-                        // Count the conflict for threshold purposes
-                        let conflict = MergeConflict {
-                            base_start: result.len() + 1,
-                            base_end: result.len()
-                                + (current.len() - current_idx)
-                                + (target.len() - target_idx),
-                            base_content: if base_idx < base.len() {
-                                base[base_idx..].join("\n")
-                            } else {
-                                String::new()
-                            },
-                            current_content: current[current_idx..].join("\n"),
-                            target_content: target[target_idx..].join("\n"),
-                        };
-                        conflicts.push(conflict);
-
-                        // Include current version
-                        while current_idx < current.len() {
-                            result.push(current[current_idx].to_string());
-                            current_idx += 1;
-                        }
-                        while target_idx < target.len() {
-                            target_idx += 1;
-                        }
-                    } else if current_remains {
-                        while current_idx < current.len() {
-                            result.push(current[current_idx].to_string());
-                            current_idx += 1;
-                        }
-                    } else if target_remains {
-                        while target_idx < target.len() {
-                            result.push(target[target_idx].to_string());
-                            target_idx += 1;
-                        }
-                    }
-                    break;
-                }
-            }
-        }
-    }
-
-    (result.join("\n"), conflicts)
-}
-
-/// Find the next line that's common to all three sequences
-fn find_next_common_line(
-    base: &[&str],
-    current: &[&str],
-    target: &[&str],
-    base_start: usize,
-    current_start: usize,
-    target_start: usize,
-) -> Option<(usize, usize, usize)> {
-    // Look for a line that exists in all three at or after the start positions
-    for bi in base_start..base.len() {
-        for ci in current_start..current.len() {
-            for ti in target_start..target.len() {
-                if base[bi] == current[ci] && base[bi] == target[ti] {
-                    return Some((bi, ci, ti));
-                }
-            }
-        }
-    }
-    None
 }
 
 /// Try to apply a merge patch result, resolving conflicts with a strategy

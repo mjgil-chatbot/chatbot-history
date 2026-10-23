@@ -94,10 +94,19 @@ impl ChatTranscriptView {
         events: &[super::Event],
     ) -> Self {
         let mut view = Self::new(session_id, branch_id);
-        for event in events {
-            view.apply_event(event);
-        }
+        view.apply_events(events);
         view
+    }
+
+    /// Continue replaying the same ordered event stream.
+    pub fn apply_events(&mut self, events: &[super::Event]) {
+        if events.is_empty() {
+            return;
+        }
+        for event in events {
+            self.apply_event(event);
+        }
+        self.total_messages = self.turns.iter().map(|turn| turn.messages.len()).sum();
     }
 
     fn apply_event(&mut self, event: &super::Event) {
@@ -110,9 +119,7 @@ impl ChatTranscriptView {
                     user_message: None,
                     assistant_message: None,
                     messages: Vec::new(),
-                    created_at: DateTime::parse_from_rfc3339(&data.timestamp.to_string())
-                        .map(|dt| dt.with_timezone(&Utc))
-                        .unwrap_or_else(|_| Utc::now()),
+                    created_at: data.timestamp.as_datetime(),
                 });
             }
             Event::UserMessageAdded(data) => {
@@ -121,9 +128,7 @@ impl ChatTranscriptView {
                     turn.messages.push(MessageView {
                         role: "user".to_string(),
                         content: data.content.clone(),
-                        timestamp: DateTime::parse_from_rfc3339(&data.timestamp.to_string())
-                            .map(|dt| dt.with_timezone(&Utc))
-                            .unwrap_or_else(|_| Utc::now()),
+                        timestamp: data.timestamp.as_datetime(),
                     });
                 }
             }
@@ -133,15 +138,12 @@ impl ChatTranscriptView {
                     turn.messages.push(MessageView {
                         role: "assistant".to_string(),
                         content: data.content.clone(),
-                        timestamp: DateTime::parse_from_rfc3339(&data.timestamp.to_string())
-                            .map(|dt| dt.with_timezone(&Utc))
-                            .unwrap_or_else(|_| Utc::now()),
+                        timestamp: data.timestamp.as_datetime(),
                     });
                 }
             }
             _ => {}
         }
-        self.total_messages = self.turns.iter().map(|t| t.messages.len()).sum();
         self.version += 1;
     }
 }
@@ -445,6 +447,9 @@ impl<'a> ViewStore for SqliteViewStore<'a> {
     fn save_view(&mut self, metadata: &ViewMetadata, data: &[u8]) -> CoreResult<()> {
         let key = Self::view_key(&metadata.view_type, metadata.session_id, metadata.branch_id);
         let view_type_str = format!("{:?}", metadata.view_type);
+        let version = i64::try_from(metadata.version).map_err(|_| {
+            ai_history_core::CoreError::Storage("view version exceeds SQLite integer range".into())
+        })?;
 
         self.conn
             .execute(
@@ -457,7 +462,7 @@ impl<'a> ViewStore for SqliteViewStore<'a> {
                     metadata.branch_id.map(|b| b.to_string()),
                     data,
                     metadata.updated_at,
-                    metadata.version as i64,
+                    version,
                 ],
             )
             .map_err(|e| ai_history_core::CoreError::Storage(e.to_string()))?;
@@ -513,7 +518,10 @@ impl<'a> ViewStore for SqliteViewStore<'a> {
                 let view_type_str: String = row.get(1)?;
                 let branch_id_str: Option<String> = row.get(2)?;
                 let updated_at: String = row.get(3)?;
-                let version = row.get::<_, i64>(4)? as u64;
+                let raw_version = row.get::<_, i64>(4)?;
+                let version = u64::try_from(raw_version).map_err(|_| {
+                    invalid_metadata(4, rusqlite::types::Type::Integer, "negative view version")
+                })?;
 
                 let view_type = match view_type_str.as_str() {
                     "ChatTranscript" => ViewType::ChatTranscript,
@@ -522,10 +530,26 @@ impl<'a> ViewStore for SqliteViewStore<'a> {
                     "FileChangeSummary" => ViewType::FileChangeSummary,
                     "RestoreHistory" => ViewType::RestoreHistory,
                     "WorkspaceState" => ViewType::WorkspaceState,
-                    _ => ViewType::ChatTranscript,
+                    _ => {
+                        return Err(invalid_metadata(
+                            1,
+                            rusqlite::types::Type::Text,
+                            "unknown view type",
+                        ))
+                    }
                 };
 
-                let branch_id = branch_id_str.map(|s| s.parse().ok()).flatten();
+                let branch_id = branch_id_str
+                    .map(|value| {
+                        value.parse().map_err(|_| {
+                            invalid_metadata(
+                                2,
+                                rusqlite::types::Type::Text,
+                                "invalid view branch ID",
+                            )
+                        })
+                    })
+                    .transpose()?;
 
                 Ok(ViewMetadata {
                     view_type,
@@ -541,6 +565,17 @@ impl<'a> ViewStore for SqliteViewStore<'a> {
 
         Ok(views)
     }
+}
+
+fn invalid_metadata(index: usize, kind: rusqlite::types::Type, message: &str) -> rusqlite::Error {
+    rusqlite::Error::FromSqlConversionFailure(
+        index,
+        kind,
+        Box::new(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            message,
+        )),
+    )
 }
 
 #[cfg(test)]

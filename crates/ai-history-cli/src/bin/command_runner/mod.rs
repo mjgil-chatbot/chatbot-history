@@ -55,3 +55,31 @@ pub(crate) fn execute_command(
         Commands::Verify { checkpoint_id } => maintenance::verify(checkpoint_id.as_deref(), store),
     }
 }
+
+pub(crate) fn execute_command_with_session(
+    command: &Commands,
+    workspace: &PathBuf,
+    store: &mut SqliteStore,
+    requested_session: Option<&str>,
+) -> Result<String, String> {
+    if let Some(raw) = requested_session {
+        let id = ai_history_cli::parse_session_id(raw)?;
+        store
+            .get_session(id)
+            .map_err(|e| e.to_string())?
+            .ok_or_else(|| format!("Session not found: {}", id))?;
+        store.set_active_session_id(id).map_err(|e| e.to_string())?;
+    }
+    execute_command(command, workspace, store)
+}
+
+fn selected_session(store: &SqliteStore) -> Result<ai_history_store::SessionInfo, String> {
+    let id = store
+        .get_active_session_id()
+        .map_err(|e| e.to_string())?
+        .ok_or("No active session. Run 'init' first.")?;
+    store
+        .get_session(id)
+        .map_err(|e| e.to_string())?
+        .ok_or_else(|| format!("Session not found: {}", id))
+}

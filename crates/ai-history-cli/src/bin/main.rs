@@ -10,7 +10,9 @@ use clap::Parser;
 mod bin_tests;
 mod command_runner;
 
+#[cfg(test)]
 use command_runner::execute_command;
+use command_runner::execute_command_with_session;
 
 fn main() {
     let cli = Cli::parse();
@@ -32,7 +34,12 @@ fn main() {
     };
 
     let mut store = store;
-    let result = execute_command(&cli.command, &cli.workspace, &mut store);
+    let result = execute_command_with_session(
+        &cli.command,
+        &cli.workspace,
+        &mut store,
+        cli.session_id.as_deref(),
+    );
 
     match result {
         Ok(message) => {

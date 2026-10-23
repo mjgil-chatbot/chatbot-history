@@ -1,0 +1,2371 @@
+{
+  "schema_version": 1,
+  "repository": "chatbot-history",
+  "complete": true,
+  "status": "Public release source map",
+  "packages": [
+    {
+      "package": "ai-history-cli",
+      "manifest": "crates/ai-history-cli/Cargo.toml",
+      "features": {},
+      "path_dependencies": [
+        {
+          "name": "ai-history-core",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-core/Cargo.toml",
+          "exists": true
+        },
+        {
+          "name": "ai-history-fsm",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-fsm/Cargo.toml",
+          "exists": true
+        },
+        {
+          "name": "ai-history-events",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-events/Cargo.toml",
+          "exists": true
+        },
+        {
+          "name": "ai-history-store",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-store/Cargo.toml",
+          "exists": true
+        },
+        {
+          "name": "ai-history-snapshot",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-snapshot/Cargo.toml",
+          "exists": true
+        },
+        {
+          "name": "ai-history-restore",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-restore/Cargo.toml",
+          "exists": true
+        },
+        {
+          "name": "ai-history-context",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-context/Cargo.toml",
+          "exists": true
+        },
+        {
+          "name": "ai-history-ui-model",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-ui-model/Cargo.toml",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "package": "ai-history-context",
+      "manifest": "crates/ai-history-context/Cargo.toml",
+      "features": {},
+      "path_dependencies": [
+        {
+          "name": "ai-history-core",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-core/Cargo.toml",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "package": "ai-history-core",
+      "manifest": "crates/ai-history-core/Cargo.toml",
+      "features": {},
+      "path_dependencies": []
+    },
+    {
+      "package": "ai-history-diff",
+      "manifest": "crates/ai-history-diff/Cargo.toml",
+      "features": {},
+      "path_dependencies": [
+        {
+          "name": "ai-history-core",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-core/Cargo.toml",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "package": "ai-history-events",
+      "manifest": "crates/ai-history-events/Cargo.toml",
+      "features": {},
+      "path_dependencies": [
+        {
+          "name": "ai-history-core",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-core/Cargo.toml",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "package": "ai-history-fsm",
+      "manifest": "crates/ai-history-fsm/Cargo.toml",
+      "features": {},
+      "path_dependencies": [
+        {
+          "name": "ai-history-core",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-core/Cargo.toml",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "package": "ai-history-restore",
+      "manifest": "crates/ai-history-restore/Cargo.toml",
+      "features": {},
+      "path_dependencies": [
+        {
+          "name": "ai-history-core",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-core/Cargo.toml",
+          "exists": true
+        },
+        {
+          "name": "ai-history-snapshot",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-snapshot/Cargo.toml",
+          "exists": true
+        },
+        {
+          "name": "ai-history-diff",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-diff/Cargo.toml",
+          "exists": true
+        },
+        {
+          "name": "ai-history-events",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-events/Cargo.toml",
+          "exists": true
+        },
+        {
+          "name": "ai-history-store",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-store/Cargo.toml",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "package": "ai-history-snapshot",
+      "manifest": "crates/ai-history-snapshot/Cargo.toml",
+      "features": {},
+      "path_dependencies": [
+        {
+          "name": "ai-history-core",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-core/Cargo.toml",
+          "exists": true
+        },
+        {
+          "name": "ai-history-store",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-store/Cargo.toml",
+          "exists": true
+        },
+        {
+          "name": "ai-history-testkit",
+          "kind": "dev-dependencies",
+          "manifest": "crates/ai-history-testkit/Cargo.toml",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "package": "ai-history-store",
+      "manifest": "crates/ai-history-store/Cargo.toml",
+      "features": {},
+      "path_dependencies": [
+        {
+          "name": "ai-history-core",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-core/Cargo.toml",
+          "exists": true
+        },
+        {
+          "name": "ai-history-events",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-events/Cargo.toml",
+          "exists": true
+        },
+        {
+          "name": "ai-history-fsm",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-fsm/Cargo.toml",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "package": "ai-history-testkit",
+      "manifest": "crates/ai-history-testkit/Cargo.toml",
+      "features": {},
+      "path_dependencies": [
+        {
+          "name": "ai-history-core",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-core/Cargo.toml",
+          "exists": true
+        },
+        {
+          "name": "ai-history-fsm",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-fsm/Cargo.toml",
+          "exists": true
+        },
+        {
+          "name": "ai-history-events",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-events/Cargo.toml",
+          "exists": true
+        },
+        {
+          "name": "ai-history-store",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-store/Cargo.toml",
+          "exists": true
+        },
+        {
+          "name": "ai-history-snapshot",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-snapshot/Cargo.toml",
+          "exists": true
+        },
+        {
+          "name": "ai-history-diff",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-diff/Cargo.toml",
+          "exists": true
+        },
+        {
+          "name": "ai-history-restore",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-restore/Cargo.toml",
+          "exists": true
+        },
+        {
+          "name": "ai-history-context",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-context/Cargo.toml",
+          "exists": true
+        },
+        {
+          "name": "ai-history-ui-model",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-ui-model/Cargo.toml",
+          "exists": true
+        },
+        {
+          "name": "ai-history-cli",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-cli/Cargo.toml",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "package": "ai-history-ui-model",
+      "manifest": "crates/ai-history-ui-model/Cargo.toml",
+      "features": {},
+      "path_dependencies": [
+        {
+          "name": "ai-history-core",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-core/Cargo.toml",
+          "exists": true
+        },
+        {
+          "name": "ai-history-events",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-events/Cargo.toml",
+          "exists": true
+        },
+        {
+          "name": "ai-history-snapshot",
+          "kind": "dependencies",
+          "manifest": "crates/ai-history-snapshot/Cargo.toml",
+          "exists": true
+        }
+      ]
+    }
+  ],
+  "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json",
+  "audit_receipt": "target/coverage-2026-10-25/evidence/store-final-audit.json",
+  "embedded_assets": [
+    {
+      "path": "crates/ai-history-store/migrations/init.sql",
+      "sha256": "9c6b2a9c639adc79c1812de92c4f11a7bf4640355368fa91796842ace25ce0b2",
+      "consumer": "crates/ai-history-store/src/sqlite_store.rs",
+      "mechanism": "include_str! in SqliteStore::run_migrations",
+      "verification": "Executed by SQLite migration fixtures; not a separate compiled language target"
+    }
+  ],
+  "measurement_source": "target/coverage-2026-10-25/runs/store-001/source.json",
+  "files": [
+    {
+      "path": ".githooks/pre-commit",
+      "language": "bash",
+      "classification": "verification",
+      "classification_reason": "Developer Git hook runs cargo test --release",
+      "sha256": "53d7e8bfa421e06e0a387fe6d17dfdca329eb683018b74ba5b245b0c89cacab9",
+      "mode": "0o775"
+    },
+    {
+      "path": "crates/ai-history-cli/src/bin/bin_tests/command_flow.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "crates/ai-history-cli/src/bin/main.rs: #[cfg(test)] mod bin_tests",
+      "sha256": "9d0e0eea3e5d8c6c5cb18fc377dbd9a8d0d866a8091207ac7fcf0e2c75a0800e",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-cli/src/bin/bin_tests/history.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "crates/ai-history-cli/src/bin/main.rs: #[cfg(test)] mod bin_tests",
+      "sha256": "6ac0d16beb1584e2dddd548f11b6fae35eebe8b4078c7dd9e2c23234ea2eebbe",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-cli/src/bin/bin_tests/maintenance.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "crates/ai-history-cli/src/bin/main.rs: #[cfg(test)] mod bin_tests",
+      "sha256": "f014cbf95a371ec42de1df5949e21714644fb2293c7fd5e7e721968c660b2994",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-cli/src/bin/bin_tests/mod.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "crates/ai-history-cli/src/bin/main.rs: #[cfg(test)] mod bin_tests",
+      "sha256": "9e19a59ab7b104da4dc96248c6984d27f29106a64df7a3cb424d92b5e9fa9f20",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-cli/src/bin/command_runner/history.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "5266fb036e2411680318bba37286d2ce39c4de1f637e8b49a8439f178eef6c26",
+      "mode": "0o664",
+      "executable_lines": 212,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-cli/src/bin/command_runner/maintenance.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "ff0ec66c14ca09f072e1177ca43ff43fe1bcd05fc986a24be829662e5e075f7e",
+      "mode": "0o664",
+      "executable_lines": 309,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-cli/src/bin/command_runner/mod.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "51da01829abe42f6c68f7c4a4cff4ff2dc187888253e35dfca3c5d9dde24d14f",
+      "mode": "0o664",
+      "executable_lines": 71,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-cli/src/bin/command_runner/session.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "3e94a15b7397459e78044bef8e0ef00601a660ece8629cc8c1bdef9b2d258cfe",
+      "mode": "0o664",
+      "executable_lines": 393,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-cli/src/bin/main.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "e0c4f6cc025e1bfa058247be1153af9787b6ae89d56c518538ad5d3bf549a0ff",
+      "mode": "0o664",
+      "executable_lines": 27,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-cli/src/commands.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "e135348539c59d71a2dab433b9d38ac1fc6fa74ed7b84cd40e70f40837028b1c",
+      "mode": "0o664",
+      "executable_lines": 32,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-cli/src/lib.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "0a03f9c07ca8dce6ab8c1e084a6e3dcdcd97fc06116e3ba59aba679fcf5a58fa",
+      "mode": "0o664",
+      "executable_lines": 0,
+      "zero_line_reason": "Reviewed source contains only module declarations, imports/re-exports and lint attributes; no function bodies or runtime initializers."
+    },
+    {
+      "path": "crates/ai-history-cli/src/output.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "99054267e898dc04e3738dabf8df9e31e25e33232dc122f89c0adb64211cc4c4",
+      "mode": "0o664",
+      "executable_lines": 52,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-cli/tests/process.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo-discovered integration test target with generated payload/database/workspace fixtures; no runtime consumer",
+      "sha256": "f3d4ac5d626248948f2969cca4a2ffe3c1e1ffcaeb385008eec7df6e0d389ce9",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-cli/tests/process/maintenance.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Private #[path] child of Cargo process integration target; no runtime consumers",
+      "sha256": "fd0bb009dc752943a2d522c48874b13b3f5b3ee132e45fa6c5ceb033da82fe59",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-context/src/context.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "f55f1512f66a6d2c285d3ad2f35bf880b750b1760e2d7c500a58d45d412d2c7e",
+      "mode": "0o664",
+      "executable_lines": 63,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-context/src/lib.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "0d6f12ad1ae958f30791787cb22cfccd92873c63389e6832afb9b36250d3549a",
+      "mode": "0o664",
+      "executable_lines": 0,
+      "zero_line_reason": "Reviewed source contains only module declarations, imports/re-exports and lint attributes; no function bodies or runtime initializers."
+    },
+    {
+      "path": "crates/ai-history-context/src/reproducibility.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "f24dfefc5a608d6ae348cad4d2896345274cd24fa373371171d6c3959aa95afd",
+      "mode": "0o664",
+      "executable_lines": 35,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-context/src/scope_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "crates/ai-history-context/src/lib.rs: #[cfg(test)] mod scope_tests",
+      "sha256": "fe78bd0b95f8a71a026226b5ae5075f1c237020f84567f34545f52ab3ea13b51",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-core/src/accessibility.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "f23763021bb417ac86cdb2b7fa125bed0bceeeed179265292213ef569b9d453a",
+      "mode": "0o664",
+      "executable_lines": 271,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/actor.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "ed3f35e93eb8af93004b9f2ad2e23ddbded562a5294848275a2168121d40ea5b",
+      "mode": "0o664",
+      "executable_lines": 19,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/benchmark.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "363ff9aa10088c469a834c8b11f39f770c8473baf23028f3eceaf3fbbd646c12",
+      "mode": "0o664",
+      "executable_lines": 204,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/blob_store.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "2198b9ea2ecc015b2831d6bf991044789b7beb15e5bec5facfcedb7a5d870de3",
+      "mode": "0o664",
+      "executable_lines": 22,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/branch.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "55dd46cb9c4662105a6cae5f6fca017f8ccf24dec047fec535ca42d85485f492",
+      "mode": "0o664",
+      "executable_lines": 410,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/canonical_ownership.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "ec74cd51e0a818c07b34ee5aa9d77e7255c68e8ba252076efe716a6b31c7f518",
+      "mode": "0o664",
+      "executable_lines": 243,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/checkpoint.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "92ffd9cafcbc595442ab2831c228048ef348dd399c4b5e6a1b4ada5336b54129",
+      "mode": "0o664",
+      "executable_lines": 277,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/completion_gate.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "18dab51ed95d5b9bf4da89b4d58d4b294e30c7e5780c4c018d546206df933142",
+      "mode": "0o664",
+      "executable_lines": 487,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/concurrency.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "bceaedaa94ff9191cff817f81028a114f857f2266e7095f17babfc36cd361e4c",
+      "mode": "0o664",
+      "executable_lines": 137,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/conflict_resolution.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "bc78c2f18941c6ec61c00bb5cb40ce8ff9f6d6c46226bac4c85599321d453db2",
+      "mode": "0o664",
+      "executable_lines": 278,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/context_snapshot.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "73da965a4727b560f2b39f1519cd0e458dca85c1c21e2461240feabc0cc802d9",
+      "mode": "0o664",
+      "executable_lines": 166,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/cursor_navigation.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "feb0a570b34dfd151e7c4bf760aff4e9ac462b61ca2530e974faccbd422b8ee4",
+      "mode": "0o664",
+      "executable_lines": 374,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/dependency_rules.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "2d76c7dde9a05d01730a51b28dc516d3d09aac18d65bb2b5cf233580ae835337",
+      "mode": "0o664",
+      "executable_lines": 582,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/design_review.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "68035f22931460c897d90588c6c578de47800c86a18e722454ec8ac3ca0da2d1",
+      "mode": "0o664",
+      "executable_lines": 357,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/dirty_workspace.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "caf67ca8dfd408d70385820de12a80a0c166b8d43dd588c89207dc1748e7bf60",
+      "mode": "0o664",
+      "executable_lines": 268,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/doc_completeness.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "6b1f572f9ef0294d3a4f2123933d95c31093c64673ec1e5f297bdaac284368cf",
+      "mode": "0o664",
+      "executable_lines": 190,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/docs_gate.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "5d0fb91eb14a1618af94a74ca82a5372c13d1a843feef0d0b76fdea771244531",
+      "mode": "0o664",
+      "executable_lines": 385,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/error.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "a0e9ab7ad818f8fe1fb539fc7d6fb2475d60455626df68a8d0042b895bca6d0e",
+      "mode": "0o664",
+      "executable_lines": 87,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/event_log.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "e0e0d8e010f8342f48c0456cc8df982cef9b5a0fdbd0b10c51424e6a6c9a1c27",
+      "mode": "0o664",
+      "executable_lines": 219,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/export.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "e0291d2fc3b5c33c97e8d46aaf45b4d7835838dad01e82b05b79945cd25ec5bf",
+      "mode": "0o664",
+      "executable_lines": 299,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/fork_conversation.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "6b007793836e48aab2e5f15084e0347df7c5381681b84e9e75f24141db973a06",
+      "mode": "0o664",
+      "executable_lines": 305,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/fsm_model.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "383adafd9ef06fcf9faa371eba890863de53c480fa64bb7a28b671703086333b",
+      "mode": "0o664",
+      "executable_lines": 413,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/gc.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "93047ab78057f3f197174e2790bc9e1ba8175fde1a10588fc0f9cf698c128294",
+      "mode": "0o664",
+      "executable_lines": 310,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/gc/planner.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Registered private runtime implementation, extracted without excluding shipped behavior",
+      "sha256": "7f2dd8d676199ee09b4c24a5e770a7ef5ae4d9128ebde981a3d515d7c41e43e5",
+      "mode": "0o644",
+      "executable_lines": 135,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/gc/tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Owned temporary fixtures registered only through a cfg(test) module tree",
+      "sha256": "6fadce9ba9cce630e1b4530a1de41d3afa1fd5c3632cf05e2a19eb68f8bc238f",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-core/src/hash.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "c1a562cbf1e131d46d116733a5463e9a9aca0697a485daf2957c85cab78113eb",
+      "mode": "0o664",
+      "executable_lines": 50,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/id.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "4630ca122cdffc2854d8c0fb3d57d718142473c3b333a21831dac500c0d32086",
+      "mode": "0o664",
+      "executable_lines": 206,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/ignore_rules.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "6f70bf4605d942e6775b9fdbc889afbcd6d865bbd588894778f2b25d04173def",
+      "mode": "0o664",
+      "executable_lines": 274,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/implementation_matrix.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "fc9bb4ecf4026527078ccd0618476b43644d48e2672f8491417068e3420766ca",
+      "mode": "0o664",
+      "executable_lines": 391,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/integrity.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "f3ec7db6a7ef044e27874a4425e578844e656435a60c2ffa0e6c1a7e58fac6c6",
+      "mode": "0o664",
+      "executable_lines": 395,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/invariants.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "39cd88f9220e30a1503c9cf31735469c77b445b7428db402f0aea850a798641a",
+      "mode": "0o664",
+      "executable_lines": 364,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/lib.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "d4de8378bf779c3cc6c5690d93d181df9fb5ca89adf9b7ef28f9c45efc4ab123",
+      "mode": "0o664",
+      "executable_lines": 0,
+      "zero_line_reason": "Reviewed source contains only module declarations, imports/re-exports and lint attributes; no function bodies or runtime initializers."
+    },
+    {
+      "path": "crates/ai-history-core/src/materialized_views.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "2bd1cd4a35b7778a41f8549e5719457863bd825ccadbe1c4330f74592e20db02",
+      "mode": "0o664",
+      "executable_lines": 78,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/message.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "a7490ab6869eb1d4b1092558b449af34b9508164d442a728474a948e7246d6a6",
+      "mode": "0o664",
+      "executable_lines": 410,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/observability.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "f3f15510a2204550cb4a9b7b99021bed620c6a88b0726abe752e99c13a3bdb11",
+      "mode": "0o664",
+      "executable_lines": 401,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/path.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "c33dac9577e521ef8d7dd7cd98d9ac9fddd1b76a85b997bb033781c3bc49d2b6",
+      "mode": "0o664",
+      "executable_lines": 235,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/persistence_model.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "eebb413bb258570b810d91f84a005176af52ca4f0dd1cba5d790cc81a6715d51",
+      "mode": "0o664",
+      "executable_lines": 268,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/prompt_edit.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "358a97a2ffde347906be1ae73b438e5e675c51e4ad1afa69a3ab60c170c875c0",
+      "mode": "0o664",
+      "executable_lines": 85,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/recovery.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "217887ae3f708bb6295d3e7b1d0499d6456cd08641dd86260255af30102f2c49",
+      "mode": "0o664",
+      "executable_lines": 375,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/redo.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "523ec48f4c25fc8e3945e202991a543d25a977bd30fad9c6b181f281c9110d1e",
+      "mode": "0o664",
+      "executable_lines": 165,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/reproducibility.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "3ee75f3fdc97d37a9289592113582e86d8cf266594688ba846919a9f4dd9f4b5",
+      "mode": "0o664",
+      "executable_lines": 219,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/result.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "c1abb979aa67fa29843b166c3a5c3edb13c379825d23c139a096d6e9eb5fd48f",
+      "mode": "0o664",
+      "executable_lines": 0,
+      "zero_line_reason": "Reviewed source contains only the Result<T> type alias and its CoreError import; no executable body or initializer."
+    },
+    {
+      "path": "crates/ai-history-core/src/retention.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "47930fdb43793af9bab260db3b0faace95886c68587ac5de07cbdaaf4af35ee1",
+      "mode": "0o664",
+      "executable_lines": 143,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/rollback_modes.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "a3cc470d022656363edbac035af3b389b879a2c36bb5e5f1805bd6cfd718990c",
+      "mode": "0o664",
+      "executable_lines": 161,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/rollback_scope.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "fff2a5ea87ca463b7d6bb8cbedec10dff12a93cb1f48f18567955f5a249c731c",
+      "mode": "0o664",
+      "executable_lines": 360,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/scope_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "crates/ai-history-core/src/lib.rs: #[cfg(test)] mod scope_tests",
+      "sha256": "dc54a4b88b4bbe8fd6b217e10f5d955568e263871b1d2ab20e3479dc43e4c4c8",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-core/src/security.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "e3c0f6e52a935bb6c7c41c3d910817edb3acb66f36be4007bc904481eb20acf3",
+      "mode": "0o664",
+      "executable_lines": 155,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/session.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "adeb3b5735781ab91cb8d3b5e6b1ad0a128217a5539ec1e4a56a0490eacb6ec8",
+      "mode": "0o664",
+      "executable_lines": 164,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/timestamp.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "bab16694ed97b08e5ed3d9a958ebb087d32546a086e3223c10141879f3e4391c",
+      "mode": "0o664",
+      "executable_lines": 27,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/turn.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "e91cabdc916c9e43c4527c1b4c98fe7eb72621f902a4d2c446ae87b8d0719278",
+      "mode": "0o664",
+      "executable_lines": 299,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-core/src/user_flows.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "935d506c2c641ee700a23b5db82230e5eb945ca1017e258eb531bc587d430e48",
+      "mode": "0o664",
+      "executable_lines": 561,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-diff/src/diff.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "e222df2aac1b5b1352e030503ed183bfe6f7581050529bf2476cadc175df439a",
+      "mode": "0o664",
+      "executable_lines": 115,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-diff/src/lib.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "ea107a325e3d56c8ffe2f87aa8c554b02af9bd482b694743a1037e9e2790591e",
+      "mode": "0o664",
+      "executable_lines": 0,
+      "zero_line_reason": "Reviewed source contains only module declarations, imports/re-exports and lint attributes; no function bodies or runtime initializers."
+    },
+    {
+      "path": "crates/ai-history-diff/src/merge.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "6b8dfb475b6b15f5ed81f351a5bd68978a5c865c8f73426d5d70ceb5031b4238",
+      "mode": "0o664",
+      "executable_lines": 245,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-diff/src/merge/engine.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Registered private runtime implementation, extracted without excluding shipped behavior",
+      "sha256": "c0e65619efacd584aa48ab5bf56e887ba19ffd38ed80ace86dcd64a57d53966b",
+      "mode": "0o644",
+      "executable_lines": 125,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-diff/src/patch.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "6eac07605539fad924514712ef1eca0dac119b42c6b28ea3850fcf0963e37c9a",
+      "mode": "0o664",
+      "executable_lines": 236,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-diff/src/patch/apply.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Registered private runtime implementation, extracted without excluding shipped behavior",
+      "sha256": "e72b83f801bb31937db834f8da8d75560c1078299fc618fe6f42a164c73c6d0c",
+      "mode": "0o644",
+      "executable_lines": 194,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-diff/src/patch/tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Owned temporary fixtures registered only through a cfg(test) module tree",
+      "sha256": "4061ebb933140a5fa19cc0efa46f06637d4e1de0c02d3ec330554afe6dbd5723",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-diff/src/scope_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "crates/ai-history-diff/src/lib.rs: #[cfg(test)] mod scope_tests",
+      "sha256": "e01dac146e9fd840ee995e3ec125671b67fbcf8032d1c6d0fc4f10adb26ac7e0",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-diff/tests/merge_contract.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo-discovered integration test target with generated payload/database/workspace fixtures; no runtime consumer",
+      "sha256": "830793f2596a7f02e04857b593cf2415c102863e8aa1313bb28dec7733cc0190",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-diff/tests/patch_contract.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo-discovered integration test target with generated payload/database/workspace fixtures; no runtime consumer",
+      "sha256": "0b1eb0e14aacb1972637ac1f0e9102c1bb7cf0ed45c0cb21d0fcbe5deedcb8dd",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-events/src/event.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "ccac00ada9420b223e7bc346f46f855622ac1e6c5c807e1f2f1ea68d45b8c474",
+      "mode": "0o664",
+      "executable_lines": 1137,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-events/src/lib.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "07e954a99de034ad8c068271aadf547ddbbf595e46a5c67507a6519911ad71fe",
+      "mode": "0o664",
+      "executable_lines": 0,
+      "zero_line_reason": "Reviewed source contains only module declarations, imports/re-exports and lint attributes; no function bodies or runtime initializers."
+    },
+    {
+      "path": "crates/ai-history-events/src/replay.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "becfb8f2ad416bdbea2c96bd1dab180f8bebb014ab6ab49832276ed43688141a",
+      "mode": "0o664",
+      "executable_lines": 426,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-events/src/schema.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "7891a0b1de27bbdb6d2ee51f49fe5958ada7051c3348cb48dad930f08e4a3a88",
+      "mode": "0o664",
+      "executable_lines": 66,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-events/src/scope_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "crates/ai-history-events/src/lib.rs: #[cfg(test)] mod scope_tests",
+      "sha256": "4e4f6ce4728848f665b7ac095b5a1ecf7123292f9c99d333367f419e32fb0e26",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-fsm/src/input.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "79bc6880492618eee49acaabd100290725c72f2a791fae6bfda403c55f431d54",
+      "mode": "0o664",
+      "executable_lines": 64,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-fsm/src/lib.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "5cb058282def4521ead11a4cd1a68bf0ca735c300f96accc0eb2680fbde4d11c",
+      "mode": "0o664",
+      "executable_lines": 0,
+      "zero_line_reason": "Reviewed source contains only module declarations, imports/re-exports and lint attributes; no function bodies or runtime initializers."
+    },
+    {
+      "path": "crates/ai-history-fsm/src/orchestrator.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "0cfbfaafb3d6ba5ac006ed5766f5d71a2c0905150d5bfbcbad5fdf4f7608b1a8",
+      "mode": "0o664",
+      "executable_lines": 94,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-fsm/src/output.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "baedb4df04acf088fe53e54deeb99471a25c262072a58d9ca8becccdf7fe0c3c",
+      "mode": "0o664",
+      "executable_lines": 41,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-fsm/src/scope_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "crates/ai-history-fsm/src/lib.rs: #[cfg(test)] mod scope_tests",
+      "sha256": "7d55d6cc2a7c620a9ce75690edcf5b1c1298b9dc5dabc328a74b6f6e1ab20a44",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-fsm/src/state.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "e5dad40405ba98dc15585e1face5e92150caf4144be301a0ba1b7b630f8d8bc8",
+      "mode": "0o664",
+      "executable_lines": 29,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-fsm/src/transition.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "b10ff83c3259b2e75038c5e995b27ef5316d545caf1a7e05b279a0b2d986c726",
+      "mode": "0o664",
+      "executable_lines": 1355,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-restore/src/conflict.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "f7ba29743ad302970bdc28aaf73ca1615009922a17938cbc9309b4538c2c0a6c",
+      "mode": "0o664",
+      "executable_lines": 274,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-restore/src/executor.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "dfcbb5db95ac6de1b8a3f3b45d978ba9d597c819bfc89f7ffb84f6f16c56bbe4",
+      "mode": "0o664",
+      "executable_lines": 258,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-restore/src/executor/integrity_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Owned temporary fixtures registered only through a cfg(test) module tree",
+      "sha256": "60e7d3c1114fa2303ff562c33b022ca0fd93891c1e0d2fdbd05ce9831140b68a",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-restore/src/executor/operations.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Registered private runtime implementation, extracted without excluding shipped behavior",
+      "sha256": "eaef8988fd8fa4424205af55cbf257b6ea274880d68bcbc673cf3e5a40590663",
+      "mode": "0o644",
+      "executable_lines": 132,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-restore/src/executor/paths.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Registered private runtime implementation, extracted without excluding shipped behavior",
+      "sha256": "6a1cd305f32cd04d41ba40bb3992a4f80cf93bdeeb80bcd972591fb201b5b767",
+      "mode": "0o644",
+      "executable_lines": 24,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-restore/src/executor/regression_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Owned temporary fixtures registered only through a cfg(test) module tree",
+      "sha256": "79eebb39c78c600407889dc100f69c2181b3cc09648f8ba70d558772ff90940b",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-restore/src/executor/tests_1.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Owned temporary fixtures registered only through a cfg(test) module tree",
+      "sha256": "25211ec939980faf176e501283d7cb84544f385732e467815c1b314e09a65fa6",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-restore/src/executor/tests_2.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Owned temporary fixtures registered only through a cfg(test) module tree",
+      "sha256": "622f3782a1a3b71bc2277bc335cfa059c474dd88609e7fc3633bc7696629eb40",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-restore/src/executor/tests_3.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Owned temporary fixtures registered only through a cfg(test) module tree",
+      "sha256": "bf0fc40c936163da38bcbc563121e33f71aa11a31291f83aa448bb57945543b0",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-restore/src/executor/verification.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Registered private runtime implementation, extracted without excluding shipped behavior",
+      "sha256": "05263370c3f801fd9d1b85aebbbb99e4d860b39bfe08c2e53737d77abd997b77",
+      "mode": "0o644",
+      "executable_lines": 191,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-restore/src/lib.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "8b6546b2da1bf9f78e3e9a6a3ffb80285b92b1bf11e6ef841838a3ead766fa9f",
+      "mode": "0o664",
+      "executable_lines": 0,
+      "zero_line_reason": "Reviewed source contains only module declarations, imports/re-exports and lint attributes; no function bodies or runtime initializers."
+    },
+    {
+      "path": "crates/ai-history-restore/src/planner.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "ac2adc3a1727fa20278caf8cb8b4aee8bd58ef45fe895ebb7cfe59dc2a1a636d",
+      "mode": "0o664",
+      "executable_lines": 363,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-restore/src/planner/regression_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Owned temporary fixtures registered only through a cfg(test) module tree",
+      "sha256": "b89ae05adc76b710ca7f4b5d13d0397cc6d87246a494317fb34df0d86b382bee",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-snapshot/src/blob_store.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "9af764caf40c28216b20329b97e5665ca4da568cdfeb6c1938f3804f644f5b0d",
+      "mode": "0o664",
+      "executable_lines": 271,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-snapshot/src/comparison.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "9d767ccb83e8ca448963846af3f5908b037ebe91934fac7e8854c76b4182c7cb",
+      "mode": "0o664",
+      "executable_lines": 316,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-snapshot/src/lib.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "664c73883b8450de9878ebf02213daaf488c7258fbaf2e4ac38bfd6ebf79824e",
+      "mode": "0o664",
+      "executable_lines": 0,
+      "zero_line_reason": "Reviewed source contains only module declarations, imports/re-exports and lint attributes; no function bodies or runtime initializers."
+    },
+    {
+      "path": "crates/ai-history-snapshot/src/manifest.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "fe54f0979ccfb498ce44c83bf59bcb52a67162343cc7a686fa769604de1ff836",
+      "mode": "0o664",
+      "executable_lines": 275,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-snapshot/src/scanner.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "8a4d283fecc6d8d792446d679b0346310b4dff94621948a8c8efc6d4297c4a68",
+      "mode": "0o664",
+      "executable_lines": 293,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-snapshot/src/scanner/tests_1.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Owned temporary fixtures registered only through a cfg(test) module tree",
+      "sha256": "c7bb5ccbd99493f83dc01452d6d3a2074727b526f91307c66a6b2d068ea6f4a4",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-snapshot/src/scanner/tests_2.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Owned temporary fixtures registered only through a cfg(test) module tree",
+      "sha256": "ce6d07a5ea03bf8df261468223f3a18ec43d392276d590390a9b6e25631466a0",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-snapshot/src/scope_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "crates/ai-history-snapshot/src/lib.rs: #[cfg(test)] mod scope_tests",
+      "sha256": "cc48544a9c1e041ee733b41f53f1b1c18d3aa6e4d232dca2f7f865828119cfaf",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-snapshot/tests/boundaries.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo-discovered integration test target with generated payload/database/workspace fixtures; no runtime consumer",
+      "sha256": "eef2e5fe7e720e3707d49ad9eb1a5688aa5f12911c84736e317016be295a3273",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-snapshot/tests/scanner_symlink_roots.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Integration test for canonical scanner roots and symlinks",
+      "sha256": "3dac1ff113915ec1193746ce1525e140fafdfed06ca0e9bd43ed2ba92c84c077"
+    },
+    {
+      "path": "crates/ai-history-store/src/gc.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "fa91bbe04f2c559458e417fb32ea9c14218b24307ded21cf10862e522a47b4e2",
+      "mode": "0o664",
+      "executable_lines": 26,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-store/src/integrity.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "c7cae58e74e53799313041092632b80adbc5e1b96db40a3f5ef25c028eea05e9",
+      "mode": "0o664",
+      "executable_lines": 431,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-store/src/integrity/regression_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Owned temporary fixtures registered only through a cfg(test) module tree",
+      "sha256": "e3164557d001f544984bd21f25d29312845ad767039d2038b35d0edd6ae39a67",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-store/src/lib.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "dfa81f1b1c4f718f48f787e40c174d7dcaf341156a1bdb09d1d07bb001f0cb15",
+      "mode": "0o664",
+      "executable_lines": 0,
+      "zero_line_reason": "Reviewed source contains only module declarations, imports/re-exports and lint attributes; no function bodies or runtime initializers."
+    },
+    {
+      "path": "crates/ai-history-store/src/migrations.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "4b62c98bc296c258850c34a585a247e026750b3f833a0ba3f9cdaea84fae2a50",
+      "mode": "0o664",
+      "executable_lines": 112,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-store/src/orchestrator.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "91d359cac2b08e1477fab79b2ec145f7b6b942fa04491c6a0dbbdc3556a79e75",
+      "mode": "0o664",
+      "executable_lines": 184,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-store/src/scope_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "crates/ai-history-store/src/lib.rs: #[cfg(test)] mod scope_tests",
+      "sha256": "94c9f0202b83f9c723847cc71f84435224ca9b812353014b42261fd93558d635",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-store/src/session.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "8bcf113755a0112e691ba77aaf99062f45cab1ab39978a89a564fd6cc5b14232",
+      "mode": "0o664",
+      "executable_lines": 189,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-store/src/sqlite_store.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "19105ee0d77e7602af0fc51c3a0da8fbc581043161c04187a5b02ff18dd7b21e",
+      "mode": "0o664",
+      "executable_lines": 147,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-store/src/sqlite_store/atomicity_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "crates/ai-history-store/src/sqlite_store.rs: #[cfg(test)] mod atomicity_tests",
+      "sha256": "b1b0656761db21d5b07d899dc314a8fcb60d13a8983639cb34d6101f1d83fb3e",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-store/src/sqlite_store/blobs.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Private registered SQLite implementation; shipped persistence behavior",
+      "sha256": "f9a566a4059266e89f208fe119cef3b3e512d5a0af11958be24ea350c6b017b5",
+      "mode": "0o644",
+      "executable_lines": 67,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-store/src/sqlite_store/branches.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Private registered SQLite implementation; shipped persistence behavior",
+      "sha256": "7aa3422937bffc8f26b24171c8d2bd5b0b46b043af1bedf225983dc1a3ffaab8",
+      "mode": "0o644",
+      "executable_lines": 125,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-store/src/sqlite_store/checkpoints.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Private registered SQLite implementation; shipped persistence behavior",
+      "sha256": "b62fb8389edfece4190d7a885fb31ac46520ad4c920d7ad21eeeb0891e4ac04f",
+      "mode": "0o644",
+      "executable_lines": 80,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-store/src/sqlite_store/context.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Private registered SQLite implementation; shipped persistence behavior",
+      "sha256": "e6b61705dc82fdd610941a1bc7a3e0bc04dcff92d74ada035eaf97cac8074e06",
+      "mode": "0o644",
+      "executable_lines": 148,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-store/src/sqlite_store/corruption_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "crates/ai-history-store/src/sqlite_store.rs: #[cfg(test)] mod corruption_tests",
+      "sha256": "697bc86a593549367c15ca55bce440b36e4c9a5551b02673a8c9a713d1ac0920",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-store/src/sqlite_store/crud_reopen_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "crates/ai-history-store/src/sqlite_store.rs: #[cfg(test)] mod crud_reopen_tests",
+      "sha256": "ae4b18084f0666534186b6b8fc29b2e25f115d53b98a8f80e7d14d9499fe297c",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-store/src/sqlite_store/cursor.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Private registered SQLite implementation; shipped persistence behavior",
+      "sha256": "d296cb0a40fbe5decaaf9c730cbdfc113f8365bfdba9e71d2481fb1728d4bfd2",
+      "mode": "0o644",
+      "executable_lines": 61,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-store/src/sqlite_store/events.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Private registered SQLite implementation; shipped persistence behavior",
+      "sha256": "6f7df5c66e076b747225f19c91a882d2ed4966a211f35f44622cd95f73038d9a",
+      "mode": "0o644",
+      "executable_lines": 131,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-store/src/sqlite_store/fixtures.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "crates/ai-history-store/src/sqlite_store.rs: #[cfg(test)] mod fixtures",
+      "sha256": "5932bc365e9775097dd97a782af14a82f61873f8adbff0843c98513316e0f948",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-store/src/sqlite_store/gc.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Private registered SQLite implementation; shipped persistence behavior",
+      "sha256": "29456fdfbb880551960727f4889b8e1a37e43893595b8381c0a6bdff0c2f0e2d",
+      "mode": "0o644",
+      "executable_lines": 154,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-store/src/sqlite_store/lineage_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "crates/ai-history-store/src/sqlite_store.rs: #[cfg(test)] mod lineage_tests",
+      "sha256": "1093f37e01dce41f548c45a8edc8db0f421767647bd3e23e7b22cf6cacad33d5",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-store/src/sqlite_store/manifests.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Private registered SQLite implementation; shipped persistence behavior",
+      "sha256": "8acb047844589eece52216e7ae87e56164c142304ce530bc8bf17684bfe46b7d",
+      "mode": "0o644",
+      "executable_lines": 37,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-store/src/sqlite_store/messages.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Private registered SQLite implementation; shipped persistence behavior",
+      "sha256": "66cbdb71e9efebcf0be686c52556f0b065eb5b03e47050422e3a797339edf8fa",
+      "mode": "0o644",
+      "executable_lines": 74,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-store/src/sqlite_store/migration_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "crates/ai-history-store/src/sqlite_store.rs: #[cfg(test)] mod migration_tests",
+      "sha256": "56862a46cb56d0b9556e5aa99b48c05eb19b9973dce853a3873ab6508de8504f",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-store/src/sqlite_store/query_error_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "crates/ai-history-store/src/sqlite_store.rs: #[cfg(test)] mod query_error_tests",
+      "sha256": "a89c24dd119903d166adbcefaae0eab8d8fac49b57e617088536c7c7c6ab6698",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-store/src/sqlite_store/recovery.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Private registered SQLite implementation; shipped persistence behavior",
+      "sha256": "3de629a10ada247ad1a3bdcc7dc212174450a2408f517c67435fb309a806eae0",
+      "mode": "0o644",
+      "executable_lines": 205,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-store/src/sqlite_store/rows.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Private registered SQLite implementation; shipped persistence behavior",
+      "sha256": "a38b02092861a7851d6a54a2e631bc6b34d80e700dfc50bd9559adad6d3305d9",
+      "mode": "0o644",
+      "executable_lines": 62,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-store/src/sqlite_store/sessions.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Private registered SQLite implementation; shipped persistence behavior",
+      "sha256": "5e8a59bfbb3f1981e642910c23ff069d415e96d153b94dc8cde5a264283657fc",
+      "mode": "0o644",
+      "executable_lines": 107,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-store/src/sqlite_store/tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "crates/ai-history-store/src/sqlite_store.rs: #[cfg(test)] mod tests",
+      "sha256": "b60c863fefda74c9a1853a1a466939fca7141fd758af005f72b31a93a21f024a",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-store/src/sqlite_store/transaction_lifecycle_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "crates/ai-history-store/src/sqlite_store.rs: #[cfg(test)] mod transaction_lifecycle_tests",
+      "sha256": "5074ad3783e60967631ab4778eb78aba93e9ee03b1ad8cab3909ad34c805b736",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-store/src/sqlite_store/turns.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Private registered SQLite implementation; shipped persistence behavior",
+      "sha256": "23c5ec9f617d89ce726d8c7bd642c976996c6dbb62bc2491f664115c738c64e4",
+      "mode": "0o644",
+      "executable_lines": 73,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-store/src/store.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "b6b737ca2905feef15045b919c41efbb4f391bfab49cac0759436ca1c107f1ae",
+      "mode": "0o664",
+      "executable_lines": 129,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-store/src/traits.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "c8d825ca4ca71616431c5c7a23342a22472572843277a337b148a4e4f41bf2d1",
+      "mode": "0o664",
+      "executable_lines": 280,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-store/src/unit_of_work.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "b1a1bb9f7bf6e6b0c3361e913a01ebc1ecc5abc2be60d130ddc08ec24286312f",
+      "mode": "0o664",
+      "executable_lines": 350,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-store/src/views.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "c5163a21c03bbc849426c10fd783987b8153943319b8c6f74a5b73eb1ebfff83",
+      "mode": "0o664",
+      "executable_lines": 441,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-store/src/workspace_store.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "b6da13847e3e0bfe0d845d91a780770e9d0cfa46dc4cc2fa56a5415661536845",
+      "mode": "0o664",
+      "executable_lines": 559,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-store/src/workspace_store_backup.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "48b5954716d1907dbd8233edfaec73c62cdfd7ce844c4b8613e03d07a3dfe28b",
+      "mode": "0o664",
+      "executable_lines": 115,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-store/src/workspace_store_backup/tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Owned temporary fixtures registered only through a cfg(test) module tree",
+      "sha256": "e5435ef2f6fee67cc6fcdefad5caf3a90c24d586c76b4e2871f4e6e3023e5c1e",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-store/src/workspace_store_gc.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Registered private runtime implementation, extracted without excluding shipped behavior",
+      "sha256": "7356794275b4b3fab2eb4b28a7dec90cbdd0beca53a6b8729590515c63b8b7d9",
+      "mode": "0o644",
+      "executable_lines": 41,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-store/src/workspace_store_refs.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Registered private runtime implementation, extracted without excluding shipped behavior",
+      "sha256": "7a622b956742e3b74613a3309ae352c1aa21099b73c03bd8dfa8ab873a6d5572",
+      "mode": "0o644",
+      "executable_lines": 92,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-store/src/workspace_store_support.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "4c745b6737b67cfc230495b3193d00fba6d4586dc2596e44cb3505948814764f",
+      "mode": "0o664",
+      "executable_lines": 127,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-store/src/workspace_store_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "crates/ai-history-store/src/workspace_store.rs: #[cfg(test)] mod workspace_store_tests",
+      "sha256": "aeccace13183b889b0d813874ac3c09b1be982722788279555f791339a5f8452",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-store/src/workspace_store_tests/recovery_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Owned temporary fixtures registered only through a cfg(test) module tree",
+      "sha256": "76ad1ed18c743ff5ed761ca79e36fe6351d208e6ba1ac5c2b2a4e65e2175e303",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-store/tests/blob_migration.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo-discovered integration test target with generated payload/database/workspace fixtures; no runtime consumer",
+      "sha256": "11542763790ce3e42f8ab8fd5305b76ab0b8edb7774480efdecbab5a901f4e55",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-store/tests/views_contract.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo-discovered integration test target with generated payload/database/workspace fixtures; no runtime consumer",
+      "sha256": "eb47282fd38946558302b870fec3a4fa5c3635e356eec4578b7a48f0c9179f7f",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/acceptance.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "53d1853f7507e420a76dcec311acfedbcb62b810814013e70f56cf8cb91c44a0",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/audit_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "0e8879d95bcc6cb425be4f134e128376b9fdaa0a01f533c0b403dc3a7448739a",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/branch_dag_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "3b87babeda08d6718aa1aef22ee8ee5ddea43d27e4368cd50fc96f014ffb30fc",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/branch_fork_policy_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "4e729bddc2d28879f7e8a8c40d68419932b11f91d2cd9f6f1fae63467a43c5b5",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/builders.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "f030a50afdb79205276b5299d2b24780fc27bf73854f27b32d073ccbc175a685",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/ci_validation.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "be3cc0779d736325ce8f905e6783deacbe1312819756a5c44e5a3d068337f261",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/ci_validation/cargo_contract.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "d82eac637c658952a1feb984280c3057c51109286585799627a1e0c81c1cfdb9",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/cli_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "27dec03a5762c2758ea78d237b1d3a6080c4bd1a609c8c6486e3b11ad6a82212",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/concurrency_security_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "1c05dbb302728532d8fe05bc8820ad6d4f570f0da47be2ec158c648102aac2aa",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/consolidation_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "bd63b2d0fc6005e7d23e10c32835cd2ea7759b14eade2b6dca6b09452b65e7e9",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/context_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "5a7b73dd0f78c7a7249421ca0b2ab3c14b34777f299fc1328f8d6c652e4e2682",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/core_boundary_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "1dda545612156bbf8c5b5e5bba9c6ef336ea2faf0a27bb077434a2351024e637",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/cursor_semantics_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "3d3dd1be0f7c28bce33228e9754ac1fb865818ec6bade1f5dc786d813e52d646",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/diff_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "b6d647caf7bb87afcbf935e49be2c5fa5700b23dcc273bde520f59089a1b1489",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/event_lifecycle_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "c15d229aac8b6f939c96e33789e16493c3655c707f9883856407bea7f55c5170",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/evidence_gate.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "2db31cd7045fe96dcc2beb62c6d85f79d2682a3b9a038ad51b675a8c6644f631",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/fakes.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "5056dea697bb06fbeaf25b1fce45f1670c170a7467524f525fed46aa43584b68",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/final_tasks_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "613f3cc5ebba3b6dec2dc955530f1f9f12d1f3c78dd82c0ab97067dfd5db9677",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/final_tasks_tests_release.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "7c3f16ae7ad9828bbdd166fb7a0bd2ec9ebd97ee6f0285c61406e28c6bd4cf8c",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/forward_navigation_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "c893f67d764a963ff61a5ea7a720ef324b555f8a30f5fc70561062350e806eb0",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/fsm_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "2dae4750ed6f60634dab62104d9352c0de831d50019ca7b210f8edc464d282b8",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/gc_retention_import_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "9e6163127c464cfacf93029807f12af9db6a931ebb753156ce117cb1a043dde2",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/gc_retention_import_tests/test_doctor_integrity_acceptance.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "f89f403c0da8354c24289b3eb05544f583036aa67cb6fa7f8fcb4c803016d97b",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/gc_retention_import_tests/test_gc_dry_run_planning.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "786905d0d21de72a4186eb00ad1de1ef64cefd3eedea0c574d2cd8877edcf944",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/gc_retention_import_tests/test_gc_execute.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "7638f353ee2dc7a29bce85a8251c9965c354ba4e1930cba929cc26456aea0141",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/gc_retention_import_tests/test_gc_planning.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "4ae949139a0be1fb206f086e86cb81fefa809150d78355df78983e59b7bb2c23",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/gc_retention_import_tests/test_gc_store_integration.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "97edc2cbdc8204a0c4eb4c33cbbf1ef5291d98e78703892a78263caeba5ab867",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/gc_retention_import_tests/test_import_export_acceptance.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "4dd39ebb3530c91334ec47f4c31a95ef82d157de228a0cbb524c92973e9d051d",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/gc_retention_import_tests/test_protected_references.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "1f07db619bf22fb432ef7f5a15e40952699169f10f816e53533d684d1ad1abb5",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/gc_retention_import_tests/test_reclaiming_unreachable_data.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "df26266bd1c9c2e35b36029101536aef5d135fb34f630ca3343e94e6287e2ef7",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/gc_retention_import_tests/test_startup_recovery_acceptance.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "2b7da1544ff58eff892755c837c8fb451858760f120c20105192e820d2728ab5",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/generators.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "a6543354c47543a9dae358c3911fdaad784ed49bb2e21688f11a65f8eb68083c",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/lib.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "38b2f3c99f7f4fc398647437d90bbb5bc60ee1f3a1329cf95876412c4393cb23",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/navigation_cli_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "100e5679171507aebfd191723a83fc89919ceadc099aa21c78bcfd2833599502",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/replay_and_fixtures_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "37825593cf609f824f0c49b9f31a5c09bbd3e920282fe3be930a3e4bf09fd79c",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/restore_conflict_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "b137bde1c1cb786e947e2f86ecb881faed45e532beeb52df54f170e4a344ebed",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/restore_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "99e710c34bd73c6ab62a7283a21232606d4cbce720bb4ac039832df527ebecbb",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/scope_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "37a99bb6ca6d4f475d47f5e74323769876315e906f3c867a30228dcbc20e5a83",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/session_persistence_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "8c2a3d7a368e168316641243c83c00b3ced0e2b8c4e2280587fb151945cad927",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/snapshot_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "7009027f182a290b444f6369a7c7b2fa7966fb92d8d66138fe75996d0745c6fa",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/store_migration_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "2453038e2b4985a143620815fa41d57f4f9289b4ee84eaaa64da516c2ecf19d9",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/store_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "647a67f77c3e96533c18d3eccf4f89b46d032b6005e6e91afd558f95a8fecdc7",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/testkit_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "c3e93cea97db87fdfe4b670f7fcdeb4794702de05d69fccb271b45da30baf3ec",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/ui_model_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "73ad90847569fadab0650a58a7880a65a363f1a968f648299321bf62ac4efcb4",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/src/views_and_blob_tests.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo metadata build-contracts-001 consumer-proof.json: only snapshot dev edge, absent from conservative shipped CLI runtime closure; test fixtures and explicit validation helpers",
+      "sha256": "c540dfc90c92cc34f03de409b4c09dce76bdaaecc877b5eb488c6fe0badfb82d",
+      "mode": "0o664"
+    },
+    {
+      "path": "crates/ai-history-testkit/tests/replay_context.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Cargo-discovered integration test target with generated payload/database/workspace fixtures; no runtime consumer",
+      "sha256": "1674c5d6db060402df46097a21316e534638754e2a6dc42e107015a7bfbb259a",
+      "mode": "0o644"
+    },
+    {
+      "path": "crates/ai-history-ui-model/src/accessibility.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "edf763c285ca748d72a5afd53b8e5bf650ca6ac08db96b3a0fd21a3d9d01dd8f",
+      "mode": "0o664",
+      "executable_lines": 164,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-ui-model/src/ambiguous_forward.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "c04da1b21b81961b977ffbf83dfc8f19df7c3083c3ab24e2a435508feceae87e",
+      "mode": "0o664",
+      "executable_lines": 130,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-ui-model/src/branches.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "5bd026dd7ca0367e2e92256ec865f9d33bd74b4370afef39d8c7811f7b6b0791",
+      "mode": "0o664",
+      "executable_lines": 153,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-ui-model/src/checkpoints.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "a7aed04aaa67e5ca9510810f82cabbf5101cb8f21ed4f9a3c906203db43b3ec2",
+      "mode": "0o664",
+      "executable_lines": 116,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-ui-model/src/conflicts.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "1802214007284cd9658aebbddc603436edc309711e4f92ca264131f436c562dc",
+      "mode": "0o664",
+      "executable_lines": 176,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-ui-model/src/lib.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "e70ff4ef5d78b8b205fd0caa3578253d237accb56270e7083c052c1734b9698d",
+      "mode": "0o664",
+      "executable_lines": 0,
+      "zero_line_reason": "Reviewed source contains only module declarations, imports/re-exports and lint attributes; no function bodies or runtime initializers."
+    },
+    {
+      "path": "crates/ai-history-ui-model/src/restore.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "02508d12d37c8fe8ce395fd71b8e9e1d4ef99038f6936e6cd4ba5fa1990c2484",
+      "mode": "0o664",
+      "executable_lines": 143,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "crates/ai-history-ui-model/src/timeline.rs",
+      "language": "rust",
+      "classification": "production",
+      "classification_reason": "Compiled Rust source; publicly compiled testkit helpers retained pending consumer classification",
+      "sha256": "55bff3a6000e8c38c46ce2c7a61e5b7fcc5b108d5318a3b7833e6e677117e359",
+      "mode": "0o664",
+      "executable_lines": 140,
+      "native_report": "target/coverage-2026-10-25/runs/final-001/coverage.json"
+    },
+    {
+      "path": "scripts/coverage/build_contracts.py",
+      "language": "python",
+      "classification": "verification",
+      "classification_reason": "Explicit MCP build and dependency evidence driver; no runtime consumers",
+      "sha256": "c8afe558127c7b9369a1f12780fd5c20e317aed5bce96b2b43334bc5b865d966",
+      "mode": "0o644"
+    },
+    {
+      "path": "scripts/coverage/capture.py",
+      "language": "python",
+      "classification": "verification",
+      "classification_reason": "Native coverage measurement, MCP execution or verification fixture tooling; no ai-history runtime consumer",
+      "sha256": "769ef8761fe1ef0dd8bb14db1f51a1149d45473e28df8548705614a4ec222d60",
+      "mode": "0o644"
+    },
+    {
+      "path": "scripts/coverage/cargo_adapter.py",
+      "language": "python",
+      "classification": "verification",
+      "classification_reason": "Native coverage measurement, MCP execution or verification fixture tooling; no ai-history runtime consumer",
+      "sha256": "32dd1a1cdd7098c3d84aa19e55953daddc5506b3ef0b4dd17102ce101f251653",
+      "mode": "0o644"
+    },
+    {
+      "path": "scripts/coverage/ci.py",
+      "language": "python",
+      "classification": "verification",
+      "classification_reason": "Explicit MCP build and dependency evidence driver; no runtime consumers",
+      "sha256": "9f09898e0a2ed2218237028772facd60ea9b5e806592a4931b434a39eba51757",
+      "mode": "0o644"
+    },
+    {
+      "path": "scripts/coverage/gate.py",
+      "language": "python",
+      "classification": "verification",
+      "classification_reason": "Native coverage measurement, MCP execution or verification fixture tooling; no ai-history runtime consumer",
+      "sha256": "c3636d25049bc41af75ac4979f15a91d6b4f6614cfdecf904861254a5c24f47d",
+      "mode": "0o644"
+    },
+    {
+      "path": "scripts/coverage/mcp.py",
+      "language": "python",
+      "classification": "verification",
+      "classification_reason": "Native coverage measurement, MCP execution or verification fixture tooling; no ai-history runtime consumer",
+      "sha256": "2e091eb44903f50577d22749ce7c6a3c818c99dfb8237a2c9ed3ef5cfdc98cea",
+      "mode": "0o644"
+    },
+    {
+      "path": "scripts/coverage/native.py",
+      "language": "python",
+      "classification": "verification",
+      "classification_reason": "Native coverage measurement, MCP execution or verification fixture tooling; no ai-history runtime consumer",
+      "sha256": "ff39aeaad83e77b55ec0624e213615d0f385e8a8efb204ebc26a7bff72754774",
+      "mode": "0o644"
+    },
+    {
+      "path": "scripts/coverage/prove_native_failures.py",
+      "language": "python",
+      "classification": "verification",
+      "classification_reason": "Native coverage measurement, MCP execution or verification fixture tooling; no ai-history runtime consumer",
+      "sha256": "8eb73f374bd5f6daec2139a9de3ce2e9a2476c13756a0ea9ba2d167a84420347",
+      "mode": "0o644"
+    },
+    {
+      "path": "scripts/coverage/test_ci.py",
+      "language": "python",
+      "classification": "verification",
+      "classification_reason": "Explicit MCP build and dependency evidence driver; no runtime consumers",
+      "sha256": "11419be526fa1c1993743027eafceefc705b5a6536c08e5a03a0db68d42d6755",
+      "mode": "0o644"
+    },
+    {
+      "path": "scripts/coverage/test_foundation.py",
+      "language": "python",
+      "classification": "verification",
+      "classification_reason": "Native coverage measurement, MCP execution or verification fixture tooling; no ai-history runtime consumer",
+      "sha256": "5a5b43d2fdf529acfd7d7c485cd2427e732231be56307f0c16b7f590bf510417",
+      "mode": "0o644"
+    },
+    {
+      "path": "scripts/install-git-hooks.sh",
+      "language": "bash",
+      "classification": "verification",
+      "classification_reason": "Configures developer Git hooks; no ai-history runtime consumer",
+      "sha256": "ffcc195732d7938ccfd01624a1982cc7a94dace74d1dae39be894b4748b28db2",
+      "mode": "0o775"
+    },
+    {
+      "path": "tests/cap_limiter.rs",
+      "language": "rust",
+      "classification": "verification",
+      "classification_reason": "Unregistered helper under virtual-workspace tests/; no package or include! consumer in Cargo metadata/source",
+      "sha256": "888f0b858799ece6b597b182aecf2c23277fd73ae0946d5b1417bac8e153aaba",
+      "mode": "0o664"
+    }
+  ]
+}

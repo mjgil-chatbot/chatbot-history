@@ -10,12 +10,17 @@
 //!
 //! ## Usage
 //!
-//! ```ignore
+//! ```rust
+//! use ai_history_core::SessionId;
+//! use ai_history_store::{SqliteStore, UnitOfWork};
+//! # fn main() -> Result<(), Box<dyn std::error::Error>> {
+//! let store = SqliteStore::in_memory()?;
+//! let session = SessionId::new();
 //! let mut uow = UnitOfWork::new();
-//! uow.create_turn(turn_info);
-//! uow.append_events(session_id, branch_id, events);
-//! uow.create_checkpoint(checkpoint_info);
+//! uow.create_session(session, "/workspace".to_owned());
 //! uow.commit(&store)?;
+//! assert!(store.get_session(session)?.is_some());
+//! # Ok(()) }
 //! ```
 //!
 //! ## Transaction Boundaries

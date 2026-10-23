@@ -1,6 +1,8 @@
 use ai_history_cli::{OutputFormatter, RestoreModeCli};
 use ai_history_core::{BranchId, CheckpointId, SessionId, WorkspacePath};
-use ai_history_restore::{RestoreMode as RestoreModeCore, RestoreOperation, RestorePlan};
+use ai_history_restore::{
+    build_restore_plan, ConflictPolicy, RestoreMode as RestoreModeCore, RestorePlan,
+};
 use ai_history_snapshot::{three_way_compare, Manifest};
 use ai_history_store::sqlite_store::{BranchInfo, CheckpointInfo, SqliteStore};
 use std::path::PathBuf;
@@ -10,6 +12,7 @@ pub(super) fn init(
     workspace: &PathBuf,
     store: &mut SqliteStore,
 ) -> Result<String, String> {
+    let transaction = store.transaction().map_err(|e| e.to_string())?;
     let session_id = SessionId::new();
     store
         .create_session(session_id, workspace.to_str().unwrap_or("."))
@@ -34,6 +37,16 @@ pub(super) fn init(
         .map_err(|e| e.to_string())?;
 
     let title_str = title.clone().unwrap_or_else(|| "untitled".to_string());
+    store
+        .update_session_title(session_id, &title_str)
+        .map_err(|e| e.to_string())?;
+    store
+        .set_active_session_id(session_id)
+        .map_err(|e| e.to_string())?;
+    store
+        .set_active_branch_id(session_id, branch_id)
+        .map_err(|e| e.to_string())?;
+    transaction.commit().map_err(|e| e.to_string())?;
     Ok(OutputFormatter::format_success(&format!(
         "Initialized session {} with main branch {}",
         session_id, title_str
@@ -46,10 +59,7 @@ pub(super) fn checkpoint(
     workspace: &PathBuf,
     store: &mut SqliteStore,
 ) -> Result<String, String> {
-    let sessions = store.list_sessions().map_err(|e| e.to_string())?;
-    let session = sessions
-        .first()
-        .ok_or("No active session. Run 'init' first.")?;
+    let session = super::selected_session(store)?;
 
     let branches = store.list_branches(session.id).map_err(|e| e.to_string())?;
     let branch = branches
@@ -82,6 +92,7 @@ pub(super) fn checkpoint(
         created_at: chrono::Utc::now().to_rfc3339(),
     };
 
+    let transaction = store.transaction().map_err(|e| e.to_string())?;
     store
         .create_checkpoint(&checkpoint_info)
         .map_err(|e| e.to_string())?;
@@ -95,6 +106,8 @@ pub(super) fn checkpoint(
         })
         .map_err(|e| e.to_string())?;
 
+    transaction.commit().map_err(|e| e.to_string())?;
+
     let name_str = name.as_deref().unwrap_or("unnamed");
     Ok(OutputFormatter::format_success(&format!(
         "Created checkpoint {} ({}): {} files scanned",
@@ -102,15 +115,27 @@ pub(super) fn checkpoint(
     )))
 }
 
-pub(super) fn list_checkpoints(_branch: &str, store: &mut SqliteStore) -> Result<String, String> {
-    let sessions = store.list_sessions().map_err(|e| e.to_string())?;
-    let session = sessions
-        .first()
-        .ok_or("No active session. Run 'init' first.")?;
+pub(super) fn list_checkpoints(
+    branch_name: &str,
+    store: &mut SqliteStore,
+) -> Result<String, String> {
+    let session = super::selected_session(store)?;
 
-    let checkpoints = store
+    let branch = store
+        .list_branches(session.id)
+        .map_err(|e| e.to_string())?
+        .into_iter()
+        .find(|branch| branch.name == branch_name || branch.id.to_string() == branch_name);
+    let checkpoints: Vec<_> = store
         .list_checkpoints(session.id)
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| e.to_string())?
+        .into_iter()
+        .filter(|cp| {
+            branch
+                .as_ref()
+                .is_some_and(|branch| branch.id == cp.branch_id)
+        })
+        .collect();
 
     if checkpoints.is_empty() {
         return Ok("No checkpoints found.".to_string());
@@ -178,48 +203,52 @@ pub(super) fn restore(
     };
 
     let mut plan = RestorePlan::new(cp_id, checkpoint.session_id, restore_mode);
-    for (path, entry) in &target_manifest.entries {
-        plan.add_operation(RestoreOperation::UpdateFile {
-            path: path.clone(),
-            blob_hash: entry.blob_hash.clone(),
-        });
+    if restore_mode.includes_workspace() {
+        use ai_history_snapshot::scanner::{Scanner, ScannerConfig};
+        let scanner = Scanner::new(ScannerConfig::default());
+        let ws_path =
+            WorkspacePath::from_string(workspace.to_str().ok_or("Workspace root must be UTF-8")?);
+        let mut blob_store_ref: Option<&mut SqliteStore> = Some(store);
+        let current_manifest = scanner
+            .scan_with_blob_store(&ws_path, &mut blob_store_ref)
+            .map_err(|e| format!("Failed to scan workspace for safety checkpoint: {}", e))?;
+        let safety_cp_id = CheckpointId::new();
+        let safety_manifest_id = current_manifest.id;
+        let safety_manifest_data = serde_json::to_string(&current_manifest)
+            .map_err(|e| format!("Failed to serialize safety manifest: {}", e))?;
+        let transaction = store.transaction().map_err(|e| e.to_string())?;
+        store
+            .create_checkpoint(&CheckpointInfo {
+                id: safety_cp_id,
+                session_id: session.id,
+                branch_id: checkpoint.branch_id,
+                turn_id: checkpoint.turn_id,
+                manifest_id: safety_manifest_id,
+                reason: "safety checkpoint before restore".into(),
+                created_at: chrono::Utc::now().to_rfc3339(),
+            })
+            .map_err(|e| e.to_string())?;
+        store
+            .create_manifest(&ai_history_store::ManifestInfo {
+                id: safety_manifest_id,
+                session_id: session.id,
+                checkpoint_id: safety_cp_id,
+                manifest_data: safety_manifest_data,
+                created_at: chrono::Utc::now().to_rfc3339(),
+            })
+            .map_err(|e| e.to_string())?;
+        transaction.commit().map_err(|e| e.to_string())?;
+        plan = build_restore_plan(
+            &current_manifest,
+            &target_manifest,
+            Some(&current_manifest),
+            ConflictPolicy::Automatic,
+            restore_mode,
+        )
+        .with_safety_checkpoint(safety_cp_id);
+        plan.checkpoint_id = cp_id;
+        plan.session_id = checkpoint.session_id;
     }
-
-    use ai_history_snapshot::scanner::{Scanner, ScannerConfig};
-    let safety_cp_id = CheckpointId::new();
-    let safety_manifest_id = ai_history_core::ManifestId::new();
-    let scanner = Scanner::new(ScannerConfig::default());
-    let ws_path = WorkspacePath::from_string(workspace.to_str().unwrap_or("."));
-    let mut blob_store_ref: Option<&mut SqliteStore> = Some(store);
-    let current_manifest = scanner
-        .scan_with_blob_store(&ws_path, &mut blob_store_ref)
-        .map_err(|e| format!("Failed to scan workspace for safety checkpoint: {}", e))?;
-
-    let safety_checkpoint_info = CheckpointInfo {
-        id: safety_cp_id,
-        session_id: session.id,
-        branch_id: checkpoint.branch_id,
-        turn_id: checkpoint.turn_id,
-        manifest_id: safety_manifest_id,
-        reason: "safety checkpoint before restore".to_string(),
-        created_at: chrono::Utc::now().to_rfc3339(),
-    };
-    store
-        .create_checkpoint(&safety_checkpoint_info)
-        .map_err(|e| e.to_string())?;
-
-    let safety_manifest_data = serde_json::to_string(&current_manifest)
-        .map_err(|e| format!("Failed to serialize safety manifest: {}", e))?;
-    store
-        .create_manifest(&ai_history_store::ManifestInfo {
-            id: safety_manifest_id,
-            session_id: session.id,
-            checkpoint_id: safety_cp_id,
-            manifest_data: safety_manifest_data,
-            created_at: chrono::Utc::now().to_rfc3339(),
-        })
-        .map_err(|e| e.to_string())?;
-    plan.safety_checkpoint_id = Some(safety_cp_id);
 
     let result = ai_history_restore::execute_restore_transactional(&plan, workspace, &*store)
         .map_err(|e| e.to_string())?;
@@ -227,9 +256,7 @@ pub(super) fn restore(
     if result.success {
         Ok(OutputFormatter::format_success(&format!(
             "Restored checkpoint {} ({} files from {} manifest)",
-            checkpoint_id,
-            target_manifest.entries.len(),
-            target_manifest.id
+            checkpoint_id, result.files_restored, target_manifest.id
         )))
     } else {
         Err(format!(
@@ -245,10 +272,7 @@ pub(super) fn fork(
     name: &str,
     store: &mut SqliteStore,
 ) -> Result<String, String> {
-    let sessions = store.list_sessions().map_err(|e| e.to_string())?;
-    let session = sessions
-        .first()
-        .ok_or("No active session. Run 'init' first.")?;
+    let session = super::selected_session(store)?;
 
     let cp_id: CheckpointId = checkpoint_id
         .parse()
@@ -283,10 +307,7 @@ pub(super) fn fork(
 }
 
 pub(super) fn branches(store: &mut SqliteStore) -> Result<String, String> {
-    let sessions = store.list_sessions().map_err(|e| e.to_string())?;
-    let session = sessions
-        .first()
-        .ok_or("No active session. Run 'init' first.")?;
+    let session = super::selected_session(store)?;
     let branches = store.list_branches(session.id).map_err(|e| e.to_string())?;
 
     if branches.is_empty() {
@@ -372,10 +393,7 @@ pub(super) fn diff(
 }
 
 pub(super) fn status(store: &mut SqliteStore) -> Result<String, String> {
-    let sessions = store.list_sessions().map_err(|e| e.to_string())?;
-    let session = sessions
-        .first()
-        .ok_or("No active session. Run 'init' first.")?;
+    let session = super::selected_session(store)?;
 
     let branches = store.list_branches(session.id).map_err(|e| e.to_string())?;
     let checkpoints = store

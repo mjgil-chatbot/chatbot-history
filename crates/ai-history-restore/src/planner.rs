@@ -68,7 +68,7 @@ impl RestorePlan {
     }
 
     pub fn is_safe(&self) -> bool {
-        self.conflicts.is_empty() && !self.operations.is_empty()
+        !super::conflict::has_unresolved_conflicts(&self.conflicts) && !self.operations.is_empty()
     }
 
     pub fn has_conflicts(&self) -> bool {
@@ -145,6 +145,10 @@ pub fn build_restore_plan(
         mode,
     );
 
+    if !mode.includes_workspace() {
+        return plan;
+    }
+
     // Detect conflicts between current and target manifests
     let conflicts = detect_conflicts(current_manifest, target_manifest);
 
@@ -180,6 +184,9 @@ pub fn build_restore_plan(
                 if let Some(conflict) = plan.conflicts.iter().find(|c| c.path == path_str) {
                     // If conflict is resolved with KeepCurrent, skip delete
                     if conflict.resolution == Some(ConflictResolution::KeepCurrent) {
+                        plan.add_operation(RestoreOperation::NoOp {
+                            path: path.to_string(),
+                        });
                         continue;
                     }
                 }
@@ -273,17 +280,11 @@ fn resolve_conflicts_with_policy(
 /// Create a restore plan from current manifest, target manifest, and policies
 #[deprecated]
 pub fn create_restore_plan(
-    _checkpoint_id: CheckpointId,
-    _session_id: SessionId,
-    _mode: RestoreMode,
+    checkpoint_id: CheckpointId,
+    session_id: SessionId,
+    mode: RestoreMode,
 ) -> CoreResult<RestorePlan> {
-    // This is deprecated - use build_restore_plan instead
-    let plan = RestorePlan::new(
-        ai_history_core::CheckpointId::new(),
-        ai_history_core::SessionId::new(),
-        RestoreMode::Both,
-    );
-    Ok(plan)
+    Ok(RestorePlan::new(checkpoint_id, session_id, mode))
 }
 
 #[cfg(test)]
@@ -541,3 +542,6 @@ mod tests {
         assert_eq!(ConflictPolicy::default(), ConflictPolicy::Automatic);
     }
 }
+
+#[cfg(test)]
+mod regression_tests;

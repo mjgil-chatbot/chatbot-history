@@ -5,10 +5,7 @@ use ai_history_store::sqlite_store::{BranchInfo, SqliteStore, TurnInfo};
 fn active_session_and_main_branch(
     store: &mut SqliteStore,
 ) -> Result<(ai_history_core::SessionId, BranchInfo), String> {
-    let sessions = store.list_sessions().map_err(|e| e.to_string())?;
-    let session = sessions
-        .first()
-        .ok_or("No active session. Run 'init' first.")?;
+    let session = super::selected_session(store)?;
 
     let branches = store.list_branches(session.id).map_err(|e| e.to_string())?;
     let branch = branches
@@ -26,9 +23,10 @@ pub(super) fn navigate_back(count: Option<u32>, store: &mut SqliteStore) -> Resu
     let current_cursor = store
         .get_cursor(session_id, branch.id)
         .map_err(|e| e.to_string())?;
-    let current_turn = current_cursor
-        .or(branch.head_turn_id)
-        .ok_or("No turn to navigate back from")?;
+    let head = branch
+        .head_turn_id
+        .ok_or("No branch head to navigate back from")?;
+    let current_turn = current_cursor.unwrap_or(head);
 
     let mut new_cursor = current_turn;
     for _ in 0..steps {
@@ -42,9 +40,9 @@ pub(super) fn navigate_back(count: Option<u32>, store: &mut SqliteStore) -> Resu
         }
     }
 
-    if new_cursor == branch.head_turn_id.unwrap() {
+    if new_cursor == head {
         store
-            .set_cursor(session_id, branch.id, branch.head_turn_id.unwrap())
+            .set_cursor(session_id, branch.id, head)
             .map_err(|e| e.to_string())?;
         Ok(format!(
             "Returned to branch head (navigated back {} turn(s))",

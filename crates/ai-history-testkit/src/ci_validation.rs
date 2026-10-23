@@ -12,7 +12,8 @@
 //! is a memory bomb. It should only be invoked by the external CI pipeline.
 
 use std::path::PathBuf;
-use std::process::Command;
+mod cargo_contract;
+use cargo_contract::CargoOperation;
 
 use ai_history_core::docs_gate::{DocsGateScanner, EvidenceType};
 use ai_history_core::implementation_matrix::TaskDocScanner;
@@ -46,98 +47,24 @@ impl CiValidationResult {
     }
 }
 
-/// Validate that `cargo test --workspace` passes
+/// Explicit external workspace test validation. Never called by ordinary tests.
 pub fn validate_workspace_tests() -> CiValidationResult {
-    let output = Command::new("cargo").args(["test", "--workspace"]).output();
-
-    match output {
-        Ok(output) => {
-            if output.status.success() {
-                CiValidationResult::success(
-                    "cargo test --workspace",
-                    String::from_utf8_lossy(&output.stdout).to_string(),
-                )
-            } else {
-                CiValidationResult::failure(
-                    "cargo test --workspace",
-                    String::from_utf8_lossy(&output.stderr).to_string(),
-                )
-            }
-        }
-        Err(e) => CiValidationResult::failure("cargo test --workspace", e.to_string()),
-    }
+    cargo_contract::run(CargoOperation::Tests)
 }
 
-/// Validate that `cargo check` passes for all crates
+/// Explicit locked release check of all workspace crates.
 pub fn validate_cargo_check() -> CiValidationResult {
-    let output = Command::new("cargo")
-        .args(["check", "--workspace"])
-        .output();
-
-    match output {
-        Ok(output) => {
-            if output.status.success() {
-                CiValidationResult::success(
-                    "cargo check --workspace",
-                    String::from_utf8_lossy(&output.stdout).to_string(),
-                )
-            } else {
-                CiValidationResult::failure(
-                    "cargo check --workspace",
-                    String::from_utf8_lossy(&output.stderr).to_string(),
-                )
-            }
-        }
-        Err(e) => CiValidationResult::failure("cargo check --workspace", e.to_string()),
-    }
+    cargo_contract::run(CargoOperation::Check)
 }
 
-/// Validate that `cargo clippy` passes (if clippy is available)
+/// Explicit locked release lint operation (requires the clippy component).
 pub fn validate_clippy() -> CiValidationResult {
-    let output = Command::new("cargo")
-        .args(["clippy", "--workspace", "--", "-D", "warnings"])
-        .output();
-
-    match output {
-        Ok(output) => {
-            if output.status.success() {
-                CiValidationResult::success(
-                    "cargo clippy --workspace",
-                    String::from_utf8_lossy(&output.stdout).to_string(),
-                )
-            } else {
-                CiValidationResult::failure(
-                    "cargo clippy --workspace",
-                    String::from_utf8_lossy(&output.stderr).to_string(),
-                )
-            }
-        }
-        Err(e) => CiValidationResult::failure("cargo clippy --workspace", e.to_string()),
-    }
+    cargo_contract::run(CargoOperation::Clippy)
 }
 
-/// Validate that `cargo doc` passes (no doc warnings)
+/// Explicit locked release documentation build.
 pub fn validate_docs() -> CiValidationResult {
-    let output = Command::new("cargo")
-        .args(["doc", "--workspace", "--no-deps"])
-        .output();
-
-    match output {
-        Ok(output) => {
-            if output.status.success() {
-                CiValidationResult::success(
-                    "cargo doc --workspace",
-                    String::from_utf8_lossy(&output.stdout).to_string(),
-                )
-            } else {
-                CiValidationResult::failure(
-                    "cargo doc --workspace",
-                    String::from_utf8_lossy(&output.stderr).to_string(),
-                )
-            }
-        }
-        Err(e) => CiValidationResult::failure("cargo doc --workspace", e.to_string()),
-    }
+    cargo_contract::run(CargoOperation::Docs)
 }
 
 /// Validate that all required crates exist in the workspace
@@ -315,47 +242,6 @@ mod tests {
             result.error.unwrap_or_default()
         );
     }
-
-    #[test]
-    fn test_cargo_check_passes() {
-        let result = validate_cargo_check();
-        assert!(
-            result.passed,
-            "cargo check should pass: {}",
-            result.error.unwrap_or_default()
-        );
-    }
-
-    #[test]
-    fn test_ci_all_pass() {
-        // This test validates that the core CI environment is correctly set up.
-        // Note: validate_tasks_evidence_gate is included in run_all_ci_validations()
-        // but may fail when the release checklist has incomplete/overclaimed entries - that
-        // is the expected behavior of the evidence gate (it should fail when
-        // repository evidence contradicts claimed completion).
-        let results = run_all_ci_validations();
-
-        // Core CI checks that should always pass for a healthy environment
-        let core_checks: Vec<_> = results
-            .iter()
-            .filter(|r| r.command != "tasks evidence gate")
-            .collect();
-
-        let passed = core_checks.iter().filter(|r| r.passed).count();
-        let total = core_checks.len();
-        assert_eq!(
-            passed, total,
-            "Core CI checks (cargo check, docs, workspace) should pass, but only {}/{} passed",
-            passed, total
-        );
-
-        // Also verify evidence gate ran and produced a result (may pass or fail depending on doc state)
-        let evidence_result = results.iter().find(|r| r.command == "tasks evidence gate");
-        assert!(
-            evidence_result.is_some(),
-            "Evidence gate should be included in CI validations"
-        );
-    }
 }
 
 #[cfg(test)]
@@ -414,67 +300,9 @@ mod test_crate_path_correctness {
         }
     }
 
-    /// Verify cargo metadata can resolve all workspace dependencies
-    #[test]
-    fn test_cargo_metadata_resolves_all_deps() {
-        let output = std::process::Command::new("cargo")
-            .args(["metadata", "--format-version", "1", "--no-deps"])
-            .current_dir(
-                std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                    .parent()
-                    .unwrap()
-                    .parent()
-                    .unwrap(),
-            )
-            .output()
-            .expect("cargo metadata should succeed");
-
-        assert!(
-            output.status.success(),
-            "cargo metadata should succeed: {}",
-            String::from_utf8_lossy(&output.stderr)
-        );
-    }
-
-    /// Verify each crate's dependencies resolve correctly
-    #[test]
-    fn test_each_crate_deps_resolve() {
-        let workspace_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .parent()
-            .unwrap()
-            .parent()
-            .unwrap();
-
-        // Run cargo check for each crate to verify dependencies resolve
-        let crates = [
-            "ai-history-core",
-            "ai-history-fsm",
-            "ai-history-events",
-            "ai-history-store",
-            "ai-history-snapshot",
-            "ai-history-diff",
-            "ai-history-restore",
-            "ai-history-context",
-            "ai-history-ui-model",
-            "ai-history-cli",
-            "ai-history-testkit",
-        ];
-
-        for crate_name in crates {
-            let output = std::process::Command::new("cargo")
-                .args(["check", "-p", crate_name])
-                .current_dir(&workspace_path)
-                .output()
-                .expect(&format!("cargo check -p {} should succeed", crate_name));
-
-            assert!(
-                output.status.success(),
-                "cargo check -p {} should succeed: {}",
-                crate_name,
-                String::from_utf8_lossy(&output.stderr)
-            );
-        }
-    }
+    // Metadata resolution and all eleven package checks run in the explicit
+    // MCP build-contract driver, with native exits/logs, rather than recursively
+    // compiling from this test binary.
 }
 
 #[cfg(test)]

@@ -2,7 +2,7 @@ use crate::workspace_store::HistoryStore;
 use ai_history_core::{CoreError, CoreResult};
 use rusqlite::{params, Connection};
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 const BACKUP_SNAPSHOT_KIND_KEY: &str = "backup_snapshot_kind";
 const BACKUP_SNAPSHOT_KIND_METADATA: &str = "metadata-snapshot";
@@ -10,14 +10,48 @@ const BACKUP_SNAPSHOT_KIND_METADATA: &str = "metadata-snapshot";
 impl HistoryStore {
     pub fn write_metadata_snapshot<P: AsRef<Path>>(&self, destination: P) -> CoreResult<()> {
         let destination = destination.as_ref();
+        self.validate_snapshot_destination(destination)?;
         self.migrate_all_legacy_inline_blobs()?;
-        if let Some(parent) = destination.parent() {
-            fs::create_dir_all(parent).map_err(io_err)?;
-        }
-        if destination.exists() {
-            fs::remove_file(destination).map_err(io_err)?;
-        }
+        let parent = destination
+            .parent()
+            .filter(|path| !path.as_os_str().is_empty())
+            .unwrap_or_else(|| Path::new("."));
+        fs::create_dir_all(parent).map_err(io_err)?;
+        let pending = PendingSnapshot::new(parent)?;
+        self.populate_metadata_snapshot(&pending.path)?;
+        fs::File::open(&pending.path)
+            .map_err(io_err)?
+            .sync_all()
+            .map_err(io_err)?;
+        fs::rename(&pending.path, destination).map_err(io_err)?;
+        Ok(())
+    }
 
+    fn validate_snapshot_destination(&self, destination: &Path) -> CoreResult<()> {
+        let source = fs::canonicalize(self.db_path()).map_err(io_err)?;
+        let target = match fs::canonicalize(destination) {
+            Ok(path) => path,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+            Err(error) => return Err(io_err(error)),
+        };
+        let mut same_file = source == target;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::MetadataExt;
+            let source_metadata = fs::metadata(&source).map_err(io_err)?;
+            let target_metadata = fs::metadata(&target).map_err(io_err)?;
+            same_file |= source_metadata.dev() == target_metadata.dev()
+                && source_metadata.ino() == target_metadata.ino();
+        }
+        if same_file {
+            return Err(CoreError::Validation(
+                "metadata snapshot cannot replace its live source database".into(),
+            ));
+        }
+        Ok(())
+    }
+
+    fn populate_metadata_snapshot(&self, destination: &Path) -> CoreResult<()> {
         let _ = Self::open(destination)?;
         let destination_conn = Connection::open(destination).map_err(storage_err)?;
         let source_path = self.db_path().display().to_string();
@@ -79,6 +113,31 @@ impl HistoryStore {
     }
 }
 
+struct PendingSnapshot {
+    path: PathBuf,
+}
+
+impl PendingSnapshot {
+    fn new(parent: &Path) -> CoreResult<Self> {
+        let path = parent.join(format!(
+            ".pending-snapshot-{}.db",
+            uuid::Uuid::new_v4().simple()
+        ));
+        fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&path)
+            .map_err(io_err)?;
+        Ok(Self { path })
+    }
+}
+
+impl Drop for PendingSnapshot {
+    fn drop(&mut self) {
+        let _ = fs::remove_file(&self.path);
+    }
+}
+
 fn io_err(error: std::io::Error) -> CoreError {
     CoreError::Storage(error.to_string())
 }
@@ -86,3 +145,6 @@ fn io_err(error: std::io::Error) -> CoreError {
 fn storage_err(error: rusqlite::Error) -> CoreError {
     CoreError::Storage(error.to_string())
 }
+
+#[cfg(test)]
+mod tests;

@@ -94,6 +94,7 @@ mod tests {
             max_file_size: 50 * 1024 * 1024,
             follow_symlinks: true,
             ignore_config: IgnoreConfig::default(),
+            ..ScannerConfig::default()
         };
         assert!(config.include_hidden);
         assert_eq!(config.max_file_size, 50 * 1024 * 1024);

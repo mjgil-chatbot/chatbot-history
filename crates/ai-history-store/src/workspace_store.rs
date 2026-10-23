@@ -12,11 +12,15 @@ use std::ops::{Deref, DerefMut};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+#[path = "workspace_store_gc.rs"]
+mod workspace_store_gc;
+#[path = "workspace_store_refs.rs"]
+mod workspace_store_refs;
 #[path = "workspace_store_support.rs"]
 mod workspace_store_support;
 
 use self::workspace_store_support::{
-    collect_mapped_rows, extract_manifest_blob_hashes, is_older_than_grace,
+    collect_mapped_rows, extract_manifest_blob_hashes, initialize_blob_usage, is_older_than_grace,
     prune_empty_object_dirs, query_count, query_sum, storage_err,
 };
 
@@ -116,10 +120,7 @@ impl HistoryStore {
     pub fn quota_report(&self) -> CoreResult<BlobQuotaReport> {
         let conn = self.metadata_connection()?;
         let object_count = query_count(&conn, "SELECT COUNT(*) FROM blob_objects")?;
-        let stored_bytes = query_sum(
-            &conn,
-            "SELECT COALESCE(SUM(stored_size), 0) FROM blob_objects",
-        )?;
+        let stored_bytes = query_sum(&conn, "SELECT stored_bytes FROM blob_usage WHERE id = 1")?;
         let inline_blob_count = query_count(
             &conn,
             "SELECT COUNT(*) FROM blobs WHERE length(content) > 0",
@@ -196,7 +197,11 @@ impl HistoryStore {
         self.rebuild_manifest_blob_refs()?;
         let conn = self.metadata_connection()?;
         let live_hashes = self.live_manifest_hashes(&conn)?;
-        let grace = Duration::from_secs(self.fresh_write_grace_hours()? * 60 * 60);
+        let seconds = self
+            .fresh_write_grace_hours()?
+            .checked_mul(3600)
+            .ok_or_else(|| CoreError::Storage("blob grace period overflow".into()))?;
+        let grace = Duration::from_secs(seconds);
         let mut stmt = conn
             .prepare(
                 "SELECT hash, stored_size, path, created_at FROM blob_objects ORDER BY created_at",
@@ -217,10 +222,16 @@ impl HistoryStore {
 
         let mut report = BlobGcReport::default();
         for (hash_hex, stored_size, path_str, created_at) in rows {
+            let path = self.validate_object_deletion_path(&hash_hex, &path_str)?;
+            if stored_size < 0 {
+                return Err(CoreError::Storage("negative object size".into()));
+            }
             if live_hashes.contains(&hash_hex) {
+                let hash = hex::decode(&hash_hex).map_err(|e| CoreError::Storage(e.to_string()))?;
+                self.read_blob(&hash)?
+                    .ok_or_else(|| CoreError::Storage("live blob is missing".into()))?;
                 continue;
             }
-            let path = PathBuf::from(path_str);
             let old_enough = fs::metadata(&path)
                 .ok()
                 .and_then(|metadata| metadata.modified().ok())
@@ -262,18 +273,22 @@ impl HistoryStore {
     }
 
     pub fn create_manifest(&self, manifest: &ManifestInfo) -> CoreResult<()> {
+        let transaction = self.inner.transaction()?;
         self.inner.create_manifest(manifest)?;
-        self.record_manifest_blob_refs(manifest.id, &manifest.manifest_data)
+        self.record_manifest_blob_refs(manifest.id, &manifest.manifest_data)?;
+        transaction.commit()
     }
 
     pub fn delete_manifest(&self, manifest_id: ManifestId) -> CoreResult<()> {
-        let conn = self.metadata_connection()?;
+        let transaction = self.inner.transaction()?;
+        let conn = self.inner.connection();
         conn.execute(
             "DELETE FROM blob_refs WHERE owner_kind = 'manifest' AND owner_id = ?1",
             [manifest_id.to_string()],
         )
         .map_err(storage_err)?;
-        self.inner.delete_manifest(&manifest_id)
+        self.inner.delete_manifest(&manifest_id)?;
+        transaction.commit()
     }
 
     pub fn create_checkpoint(&self, checkpoint: &CheckpointInfo) -> CoreResult<()> {
@@ -303,7 +318,7 @@ impl HistoryStore {
     }
 
     fn run_external_blob_migrations(&self) -> CoreResult<()> {
-        let conn = self.metadata_connection()?;
+        let mut conn = self.metadata_connection()?;
         conn.execute_batch(
             "CREATE TABLE IF NOT EXISTS blob_objects (
                 hash TEXT PRIMARY KEY,
@@ -334,6 +349,7 @@ impl HistoryStore {
              VALUES (2, datetime('now'));",
         )
         .map_err(storage_err)?;
+        initialize_blob_usage(&mut conn)?;
         self.set_setting(EXTERNAL_BLOB_MODE_KEY, "1")?;
         if self.get_setting(MAX_TOTAL_BLOB_BYTES_KEY)?.is_none() {
             self.set_max_total_blob_bytes(DEFAULT_MAX_TOTAL_BLOB_BYTES)?;
@@ -350,6 +366,8 @@ impl HistoryStore {
     fn metadata_connection(&self) -> CoreResult<Connection> {
         let conn = Connection::open(&self.db_path).map_err(storage_err)?;
         conn.execute("PRAGMA foreign_keys = ON", [])
+            .map_err(storage_err)?;
+        conn.execute("PRAGMA recursive_triggers = ON", [])
             .map_err(storage_err)?;
         Ok(conn)
     }
@@ -399,77 +417,21 @@ impl HistoryStore {
         Ok(())
     }
 
-    fn record_manifest_blob_refs(
-        &self,
-        manifest_id: ManifestId,
-        manifest_data: &str,
-    ) -> CoreResult<()> {
-        let conn = self.metadata_connection()?;
-        conn.execute(
-            "DELETE FROM blob_refs WHERE owner_kind = 'manifest' AND owner_id = ?1",
-            [manifest_id.to_string()],
-        )
-        .map_err(storage_err)?;
-        for hash_hex in extract_manifest_blob_hashes(manifest_data) {
-            conn.execute(
-                "INSERT OR IGNORE INTO blob_refs (owner_kind, owner_id, hash, ref_kind, created_at)
-                 VALUES ('manifest', ?1, ?2, 'entry', datetime('now'))",
-                params![manifest_id.to_string(), hash_hex],
-            )
-            .map_err(storage_err)?;
-        }
-        Ok(())
-    }
-
-    fn rebuild_manifest_blob_refs(&self) -> CoreResult<()> {
-        let conn = self.metadata_connection()?;
-        conn.execute("DELETE FROM blob_refs WHERE owner_kind = 'manifest'", [])
-            .map_err(storage_err)?;
-        let mut stmt = conn
-            .prepare("SELECT id, manifest_data FROM manifests")
-            .map_err(storage_err)?;
-        let manifests = collect_mapped_rows(
-            stmt.query_map([], |row| {
-                Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
-            })
-            .map_err(storage_err)?,
-        )?;
-        drop(stmt);
-        for (id, manifest_data) in manifests {
-            self.record_manifest_blob_refs(
-                id.parse()
-                    .map_err(|_| CoreError::Storage("invalid manifest id".to_string()))?,
-                &manifest_data,
-            )?;
-        }
-        Ok(())
-    }
-
-    fn live_manifest_hashes(
-        &self,
-        conn: &Connection,
-    ) -> CoreResult<std::collections::HashSet<String>> {
-        let mut stmt = conn
-            .prepare(
-                "SELECT DISTINCT r.hash
-                 FROM blob_refs r
-                 INNER JOIN manifests m ON m.id = r.owner_id
-                 WHERE r.owner_kind = 'manifest'",
-            )
-            .map_err(storage_err)?;
-        let hashes = collect_mapped_rows(
-            stmt.query_map([], |row| row.get::<_, String>(0))
-                .map_err(storage_err)?,
-        )?;
-        Ok(hashes.into_iter().collect())
-    }
-
     fn write_object_if_missing(&self, hash_hex: &str, contents: &[u8]) -> CoreResult<u64> {
+        if hash_hex != ai_history_core::ContentHash::new(contents).to_hex() {
+            return Err(CoreError::Storage(
+                "blob hash does not match content".into(),
+            ));
+        }
         let final_path = self.object_path_for_hash(hash_hex);
         if final_path.is_file() {
-            return Ok(fs::metadata(final_path)
-                .map_err(|e| CoreError::Storage(e.to_string()))?
-                .len());
+            let existing = fs::read(&final_path).map_err(|e| CoreError::Storage(e.to_string()))?;
+            if existing != contents {
+                return Err(CoreError::Storage(
+                    "existing object content is corrupt".into(),
+                ));
+            }
+            return Ok(existing.len() as u64);
         }
         if let Some(parent) = final_path.parent() {
             fs::create_dir_all(parent)
@@ -563,30 +525,47 @@ impl BlobStore for HistoryStore {
             ));
         }
         if self.external_blob_row(&expected_hash)?.is_some() {
+            self.read_blob(hash)?;
             return Ok(());
         }
         if self.read_inline_blob(&expected_hash)?.is_some() {
             self.migrate_inline_blob_hash(&expected_hash)?;
             return Ok(());
         }
-        let quota = self.quota_report()?;
-        if quota.stored_bytes + data.len() as u64 > quota.max_total_blob_bytes {
+        let max_total_blob_bytes = self.max_total_blob_bytes()?;
+        let mut conn = self.metadata_connection()?;
+        // Serialize the quota check and metadata insertion across writers.
+        let tx = conn
+            .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
+            .map_err(storage_err)?;
+        let already_present: bool = tx
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM blob_objects WHERE hash = ?1)",
+                [&expected_hash],
+                |row| row.get(0),
+            )
+            .map_err(storage_err)?;
+        if already_present {
+            self.read_blob(hash)?;
+            return Ok(());
+        }
+        let stored_bytes = query_sum(&tx, "SELECT stored_bytes FROM blob_usage WHERE id = 1")?;
+        if stored_bytes.saturating_add(data.len() as u64) > max_total_blob_bytes {
             return Err(CoreError::Storage(format!(
                 "blob quota exceeded: {} + {} > {}",
-                quota.stored_bytes,
+                stored_bytes,
                 data.len(),
-                quota.max_total_blob_bytes
+                max_total_blob_bytes
             )));
         }
         let stored_size = self.write_object_if_missing(&expected_hash, data)?;
-        let conn = self.metadata_connection()?;
-        conn.execute(
+        tx.execute(
             "INSERT OR IGNORE INTO blobs (id, session_id, hash, size, content, created_at)
              VALUES (lower(hex(randomblob(16))), NULL, ?1, ?2, X'', datetime('now'))",
             params![expected_hash, data.len() as i64],
         )
         .map_err(storage_err)?;
-        conn.execute(
+        tx.execute(
             "INSERT OR REPLACE INTO blob_objects
              (hash, codec, logical_size, stored_size, path, created_at, last_verified_at)
              VALUES (?1, 'identity', ?2, ?3, ?4, datetime('now'), datetime('now'))",
@@ -600,6 +579,7 @@ impl BlobStore for HistoryStore {
             ],
         )
         .map_err(storage_err)?;
+        tx.commit().map_err(storage_err)?;
         Ok(())
     }
 
@@ -619,29 +599,28 @@ impl BlobStore for HistoryStore {
                     hash_hex
                 )));
             }
-            return fs::read(path)
-                .map(Some)
-                .map_err(|e| CoreError::Storage(format!("read external blob: {}", e)));
+            let contents = fs::read(path)
+                .map_err(|e| CoreError::Storage(format!("read external blob: {}", e)))?;
+            if ai_history_core::ContentHash::new(&contents).as_bytes() != hash {
+                return Err(CoreError::Storage(format!(
+                    "external blob checksum mismatch: {}",
+                    hash_hex
+                )));
+            }
+            return Ok(Some(contents));
         }
         self.read_inline_blob(&hash_hex)
     }
 
     fn has_blob(&self, hash: &[u8]) -> bool {
-        let hash_hex = hex::encode(hash);
-        self.external_blob_row(&hash_hex)
-            .map(|row| row.is_some())
-            .unwrap_or(false)
-            || self
-                .read_inline_blob(&hash_hex)
-                .map(|row| row.is_some())
-                .unwrap_or(false)
+        matches!(self.read_blob(hash), Ok(Some(_)))
     }
 
     fn delete_blob(&mut self, hash: &[u8]) -> CoreResult<()> {
         let hash_hex = hex::encode(hash);
         let conn = self.metadata_connection()?;
         if let Some((path, _)) = self.external_blob_row(&hash_hex)? {
-            let path = PathBuf::from(path);
+            let path = self.validate_object_deletion_path(&hash_hex, &path)?;
             if path.is_file() {
                 fs::remove_file(&path)
                     .map_err(|e| CoreError::Storage(format!("delete external blob: {}", e)))?;
@@ -682,74 +661,6 @@ impl BlobStore for HistoryStore {
             .map_err(storage_err)?,
         )?;
         Ok(blobs)
-    }
-}
-
-impl GcStore for HistoryStore {
-    fn get_all_session_ids(&self) -> CoreResult<Vec<SessionId>> {
-        self.inner.get_all_session_ids()
-    }
-
-    fn get_branch_ids_for_session(&self, session_id: SessionId) -> CoreResult<Vec<BranchId>> {
-        self.inner.get_branch_ids_for_session(session_id)
-    }
-
-    fn get_checkpoint_ids_for_session(
-        &self,
-        session_id: SessionId,
-    ) -> CoreResult<Vec<CheckpointId>> {
-        self.inner.get_checkpoint_ids_for_session(session_id)
-    }
-
-    fn get_all_blob_ids(&self) -> CoreResult<Vec<BlobId>> {
-        let conn = self.metadata_connection()?;
-        let mut stmt = conn
-            .prepare("SELECT hash FROM blobs UNION SELECT hash FROM blob_objects")
-            .map_err(storage_err)?;
-        let hashes = collect_mapped_rows(
-            stmt.query_map([], |row| row.get::<_, String>(0))
-                .map_err(storage_err)?,
-        )?;
-        hashes
-            .into_iter()
-            .map(|hash| {
-                format!("blob:{}", hash)
-                    .parse()
-                    .map_err(|_| CoreError::Storage("invalid blob id".to_string()))
-            })
-            .collect()
-    }
-
-    fn get_checkpoint_info(&self, id: CheckpointId) -> CoreResult<Option<GcCheckpointInfo>> {
-        self.inner.get_checkpoint_info(id)
-    }
-
-    fn get_manifest_info(&self, id: ManifestId) -> CoreResult<Option<GcManifestInfo>> {
-        self.inner.get_manifest_info(id)
-    }
-
-    fn get_branch_info(&self, id: BranchId) -> CoreResult<Option<GcBranchInfo>> {
-        self.inner.get_branch_info(id)
-    }
-
-    fn get_branch_head(&self, branch_id: BranchId) -> CoreResult<Option<TurnId>> {
-        self.inner.get_branch_head(branch_id)
-    }
-
-    fn delete_blob(&self, blob_id: &BlobId) -> CoreResult<()> {
-        let mut clone = self.clone_for_delete()?;
-        BlobStore::delete_blob(
-            &mut clone,
-            blob_id.to_string().trim_start_matches("blob:").as_bytes(),
-        )
-    }
-
-    fn delete_checkpoint(&self, id: &CheckpointId) -> CoreResult<()> {
-        self.delete_checkpoint(*id)
-    }
-
-    fn delete_manifest(&self, id: &ManifestId) -> CoreResult<()> {
-        self.delete_manifest(*id)
     }
 }
 

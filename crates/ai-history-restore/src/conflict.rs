@@ -187,7 +187,12 @@ pub fn detect_dirty_state(
 
 /// Check if any conflicts would prevent restore
 pub fn has_unresolved_conflicts(conflicts: &[ConflictPlan]) -> bool {
-    !conflicts.is_empty()
+    conflicts.iter().any(|conflict| {
+        !matches!(
+            conflict.resolution,
+            Some(ConflictResolution::KeepCurrent | ConflictResolution::RestoreCheckpoint)
+        )
+    })
 }
 
 /// Get files that need resolution before restore

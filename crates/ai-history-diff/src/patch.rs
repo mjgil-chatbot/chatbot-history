@@ -6,6 +6,8 @@ use serde::{Deserialize, Serialize};
 use similar::TextDiff;
 use std::fmt;
 
+mod apply;
+
 /// A patch that can be applied to transform old content into new content
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Patch {
@@ -215,18 +217,20 @@ fn swap_unified_diff(diff: &str) -> CoreResult<String> {
     let lines: Vec<&str> = diff.lines().collect();
     let mut result = Vec::new();
 
+    let mut old_name = None;
     for line in lines {
-        if line.starts_with("--- ") {
-            // Original was "--- a/file" -> now "+++ a/file"
-            result.push(line.replace("--- ", "+++ "));
-        } else if line.starts_with("+++ ") {
-            // Original was "+++ b/file" -> now "--- b/file"
-            result.push(line.replace("+++ ", "--- "));
+        if let Some(name) = line.strip_prefix("--- ") {
+            old_name = Some(name);
+        } else if let Some(name) = line.strip_prefix("+++ ") {
+            let old = old_name
+                .take()
+                .ok_or_else(|| CoreError::Deserialization("Invalid patch header order".into()))?;
+            result.push(format!("--- {}", name));
+            result.push(format!("+++ {}", old));
         } else {
             result.push(line.to_string());
         }
     }
-
     // Also need to swap +/-, so process hunk headers
     let processed = swap_diff_hunks(&result.join("\n"))?;
     Ok(processed)
@@ -244,7 +248,7 @@ fn swap_diff_hunks(diff: &str) -> CoreResult<String> {
         // Check for hunk header like "@@ -1,3 +1,4 @@"
         if line.starts_with("@@") {
             // Parse and swap the ranges
-            let swapped = swap_hunk_range(line);
+            let swapped = swap_hunk_range(line)?;
             result.push(swapped);
             i += 1;
 
@@ -276,23 +280,12 @@ fn swap_diff_hunks(diff: &str) -> CoreResult<String> {
 }
 
 /// Swap the range information in an hunk header
-fn swap_hunk_range(line: &str) -> String {
-    // Parse @@ -old +new @@ format
-    if !line.starts_with("@@") {
-        return line.to_string();
-    }
-
-    // Extract the parts between @@ markers
-    let inner = line.trim_start_matches("@@").trim_end_matches("@@");
-    let parts: Vec<&str> = inner.trim().split_whitespace().collect();
-
-    if parts.len() >= 2 {
-        let old_range = parts[0];
-        let new_range = parts[1];
-        format!("@@ {} {} @@", new_range, old_range)
-    } else {
-        line.to_string()
-    }
+fn swap_hunk_range(line: &str) -> CoreResult<String> {
+    let hunk = apply::parse_header(line, 0).map_err(|e| CoreError::Deserialization(e.message))?;
+    Ok(format!(
+        "@@ -{},{} +{},{} @@",
+        hunk.new_start, hunk.new_count, hunk.old_start, hunk.old_count
+    ))
 }
 
 /// Compute the number of lines that differ between content and what patch expects
@@ -382,7 +375,7 @@ pub fn apply_unified_patch(content: &str, patch: &str) -> ApplyResult {
     let original_has_crlf = has_crlf(content);
     let normalized_content = normalize_crlf(content);
 
-    match apply_patch(&normalized_content, patch) {
+    match apply::apply(&normalized_content, patch) {
         Ok(applied) => {
             // Restore CRLF if original had it
             let final_content = denormalize_crlf(&applied, original_has_crlf);
@@ -396,8 +389,8 @@ pub fn apply_unified_patch(content: &str, patch: &str) -> ApplyResult {
             success: false,
             content: content.to_string(),
             hunk_failures: vec![HunkFailure {
-                hunk_index: 0,
-                reason: e.to_string(),
+                hunk_index: e.index,
+                reason: e.message,
             }],
         },
     }
@@ -405,127 +398,7 @@ pub fn apply_unified_patch(content: &str, patch: &str) -> ApplyResult {
 
 /// Validate a patch
 pub fn apply_patch(content: &str, patch: &str) -> CoreResult<String> {
-    if patch.is_empty() {
-        return Ok(content.to_string());
-    }
-
-    if !patch.contains("---") || !patch.contains("+++") {
-        return Err(CoreError::Deserialization(
-            "Invalid patch format".to_string(),
-        ));
-    }
-
-    // Line-by-line patch application with multi-hunk offset correction
-    let content_lines: Vec<&str> = content.lines().collect();
-    let patch_lines: Vec<&str> = patch.lines().collect();
-
-    let mut result = Vec::new();
-    let mut content_idx = 0;
-    // Track accumulated offset from applied hunks (new_count - old_count per hunk)
-    let mut accumulated_offset: isize = 0;
-
-    let mut patch_idx = 0;
-    while patch_idx < patch_lines.len() {
-        let line = patch_lines[patch_idx];
-
-        if line.starts_with("@@") {
-            // Found hunk header
-            let inner = line.trim_start_matches("@@").trim_end_matches("@@");
-            let parts: Vec<&str> = inner.trim().split_whitespace().collect();
-
-            let mut old_start: usize = 1;
-            let mut old_count: usize = 1;
-            let mut new_count: usize = 1;
-
-            if parts.len() >= 2 {
-                let old_parts: Vec<&str> = parts[0].split(',').collect();
-                let new_parts: Vec<&str> = parts[1].split(',').collect();
-                old_start = old_parts[0].parse().unwrap_or(1);
-                old_count = old_parts.get(1).and_then(|s| s.parse().ok()).unwrap_or(1);
-                new_count = new_parts.get(1).and_then(|s| s.parse().ok()).unwrap_or(1);
-            }
-
-            // Apply accumulated offset to target position
-            // After applying previous hunks, the content has shifted by accumulated_offset
-            let adjusted_start = (old_start as isize - 1 - accumulated_offset).max(0) as usize;
-            let target_pos = adjusted_start;
-
-            // Copy content up to target position
-            while content_idx < target_pos && content_idx < content_lines.len() {
-                result.push(content_lines[content_idx].to_string());
-                content_idx += 1;
-            }
-
-            // Process hunk lines
-            patch_idx += 1;
-            let mut old_seen = 0;
-            let mut new_seen = 0;
-
-            while patch_idx < patch_lines.len() && !patch_lines[patch_idx].starts_with("@@") {
-                let p_line = patch_lines[patch_idx];
-
-                if p_line.starts_with('-') && old_seen < old_count {
-                    // Deletion - skip from content
-                    if content_idx < content_lines.len() {
-                        let content_line = content_lines[content_idx];
-                        let expected = &p_line[1..];
-                        if content_line != expected {
-                            return Err(CoreError::Deserialization(format!(
-                                "Patch mismatch at line {}: expected '{}' but got '{}'",
-                                content_idx, expected, content_line
-                            )));
-                        }
-                        content_idx += 1;
-                    }
-                    old_seen += 1;
-                } else if p_line.starts_with('+') && new_seen < new_count {
-                    // Insertion - add to result
-                    result.push(p_line[1..].to_string());
-                    new_seen += 1;
-                } else if p_line.starts_with(' ') || p_line.is_empty() {
-                    // Context line - copy from content if available
-                    if content_idx < content_lines.len() {
-                        result.push(content_lines[content_idx].to_string());
-                        content_idx += 1;
-                    }
-                    old_seen += 1;
-                    new_seen += 1;
-                } else if p_line.starts_with('\\') {
-                    // "\ No newline at end of file" - skip
-                } else {
-                    // Unknown line type - skip
-                }
-                patch_idx += 1;
-            }
-
-            // Update accumulated offset: net lines added/removed by this hunk
-            accumulated_offset += new_count as isize - old_count as isize;
-        } else if line.starts_with("---") || line.starts_with("+++") {
-            // Skip file header lines
-            patch_idx += 1;
-        } else {
-            // Non-patch line - copy from content if available
-            if content_idx < content_lines.len() {
-                result.push(content_lines[content_idx].to_string());
-                content_idx += 1;
-            }
-            patch_idx += 1;
-        }
-    }
-
-    // Add remaining content
-    while content_idx < content_lines.len() {
-        result.push(content_lines[content_idx].to_string());
-        content_idx += 1;
-    }
-
-    // Preserve trailing newline if original content had one
-    let has_trailing_newline = content.ends_with('\n');
-    let mut final_result = result.join("\n");
-    if has_trailing_newline && !final_result.is_empty() {
-        final_result.push('\n');
-    }
-    Ok(final_result)
+    apply::apply(content, patch).map_err(|error| CoreError::Deserialization(error.message))
 }
 
 /// Validate a patch
@@ -534,324 +407,4 @@ pub fn validate_patch(content: &str, patch: &str) -> bool {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_patch_creation() {
-        let old = b"hello world";
-        let new = b"hello rust";
-        let patch = Patch::new(old, new).unwrap();
-        assert_eq!(
-            patch.before_blob_hash,
-            ai_history_core::ContentHash::new(old)
-        );
-        assert_eq!(
-            patch.after_blob_hash,
-            ai_history_core::ContentHash::new(new)
-        );
-    }
-
-    #[test]
-    fn test_patch_inverse() {
-        let old = b"hello";
-        let new = b"world";
-        let patch = Patch::new(old, new).unwrap();
-        let inverse = patch.inverse().unwrap();
-        assert!(!inverse.unified_diff.is_empty());
-    }
-
-    #[test]
-    fn test_validate_patch() {
-        let content = "hello world";
-        let patch = "---\nold\n+++\nnew";
-        assert!(validate_patch(content, patch));
-    }
-
-    #[test]
-    fn test_apply_patch_empty() {
-        let content = "hello world";
-        let patch = "";
-        let result = apply_patch(content, patch).unwrap();
-        assert_eq!(result, content);
-    }
-
-    #[test]
-    fn test_apply_patch_simple_change() {
-        let old_content = "line1\nline2\nline3\n";
-        let new_content = "line1\nmodified\nline3\n";
-
-        // Create patch
-        let patch = Patch::new(old_content.as_bytes(), new_content.as_bytes()).unwrap();
-
-        // Apply patch
-        let result = apply_patch(old_content, &patch.unified_diff);
-        assert!(result.is_ok());
-        let applied = result.unwrap();
-        assert!(applied.contains("modified"));
-    }
-
-    #[test]
-    fn test_apply_patch_add_lines() {
-        let old_content = "line1\nline2\n";
-        let new_content = "line1\nline2\nline3\n";
-
-        let patch = Patch::new(old_content.as_bytes(), new_content.as_bytes()).unwrap();
-        let result = apply_patch(old_content, &patch.unified_diff);
-
-        assert!(result.is_ok());
-        let applied = result.unwrap();
-        assert!(applied.contains("line3"));
-    }
-
-    #[test]
-    fn test_apply_patch_remove_lines() {
-        let old_content = "line1\nline2\nline3\n";
-        let new_content = "line1\nline3\n";
-
-        let patch = Patch::new(old_content.as_bytes(), new_content.as_bytes()).unwrap();
-        let result = apply_patch(old_content, &patch.unified_diff);
-
-        assert!(result.is_ok());
-        let applied = result.unwrap();
-        assert!(!applied.contains("line2"));
-    }
-
-    #[test]
-    fn test_patch_roundtrip() {
-        let old_content = "line1\nline2\nline3\n";
-        let new_content = "line1\nmodified\nline3\n";
-
-        let patch = Patch::new(old_content.as_bytes(), new_content.as_bytes()).unwrap();
-
-        // Apply patch
-        let result = apply_patch(old_content, &patch.unified_diff);
-        assert!(result.is_ok());
-
-        // Verify applied content contains the modification
-        let applied = result.unwrap();
-        assert!(applied.contains("modified"));
-    }
-
-    #[test]
-    fn test_inverse_patch_reverts_correctly() {
-        let old_content = "line1\nline2\nline3\n";
-        let new_content = "line1\nmodified\nline3\n";
-
-        let patch = Patch::new(old_content.as_bytes(), new_content.as_bytes()).unwrap();
-        let inverse = patch.inverse().unwrap();
-
-        // Apply inverse to new content should get back old content
-        let result = apply_patch(new_content, &inverse.unified_diff);
-        assert!(result.is_ok(), "inverse patch should apply successfully");
-        let reverted = result.unwrap();
-        assert_eq!(
-            reverted, old_content,
-            "inverse should restore original content"
-        );
-    }
-
-    #[test]
-    fn test_forward_patch_applies_correctly() {
-        let old_content = "line1\nline2\nline3\n";
-        let new_content = "line1\nmodified\nline3\n";
-
-        let patch = Patch::new(old_content.as_bytes(), new_content.as_bytes()).unwrap();
-
-        // Apply patch to old content should get new content
-        let result = apply_patch(old_content, &patch.unified_diff);
-        assert!(result.is_ok(), "forward patch should apply successfully");
-        let applied = result.unwrap();
-        assert_eq!(applied, new_content, "patch should produce new content");
-    }
-
-    #[test]
-    fn test_inverse_patch_swaps_diff() {
-        let old_content = "old\n";
-        let new_content = "new\n";
-
-        let patch = Patch::new(old_content.as_bytes(), new_content.as_bytes()).unwrap();
-        let inverse = patch.inverse().unwrap();
-
-        // The inverse diff should have --- and +++ swapped and +/- swapped
-        assert!(inverse.unified_diff.contains("---"));
-        assert!(inverse.unified_diff.contains("+++"));
-    }
-
-    #[test]
-    fn test_inverse_add_lines() {
-        let old_content = "line1\n";
-        let new_content = "line1\nline2\n";
-
-        let patch = Patch::new(old_content.as_bytes(), new_content.as_bytes()).unwrap();
-        let inverse = patch.inverse().unwrap();
-
-        // Applying inverse to new should remove the added line
-        let result = apply_patch(new_content, &inverse.unified_diff);
-        assert!(result.is_ok());
-        let reverted = result.unwrap();
-        assert_eq!(reverted, old_content);
-    }
-
-    #[test]
-    fn test_inverse_delete_lines() {
-        let old_content = "line1\nline2\n";
-        let new_content = "line1\n";
-
-        let patch = Patch::new(old_content.as_bytes(), new_content.as_bytes()).unwrap();
-        let inverse = patch.inverse().unwrap();
-
-        // Applying inverse to new should restore the deleted line
-        let result = apply_patch(new_content, &inverse.unified_diff);
-        assert!(result.is_ok());
-        let reverted = result.unwrap();
-        assert_eq!(reverted, old_content);
-    }
-
-    #[test]
-    fn test_apply_result_structure() {
-        let result = apply_unified_patch("content", "");
-        assert!(result.success);
-        assert!(result.hunk_failures.is_empty());
-    }
-
-    #[test]
-    fn test_invalid_patch_format() {
-        let result = apply_unified_patch("content", "not a valid patch");
-        assert!(!result.success);
-        assert!(!result.hunk_failures.is_empty());
-    }
-
-    #[test]
-    fn test_binary_content_rejected() {
-        let binary_content = vec![0x00, 0x01, 0x02];
-        let result = Patch::new(&binary_content, b"text");
-        assert!(result.is_err());
-    }
-
-    #[test]
-    fn test_hunk_failure_tracking() {
-        let content = "different content";
-        let patch = "---\nold\n+++\nnew\n";
-        let result = apply_unified_patch(content, patch);
-        // Content doesn't match patch expected lines - should fail
-        assert!(!result.success || !result.content.contains("new"));
-    }
-
-    #[test]
-    fn test_binary_patch_creation() {
-        let before = vec![0x00, 0x01, 0x02];
-        let after = vec![0x03, 0x04, 0x05];
-        let patch = BinaryPatch::new(&before, &after);
-        assert_eq!(
-            patch.before_blob_hash,
-            ai_history_core::ContentHash::new(&before)
-        );
-        assert_eq!(
-            patch.after_blob_hash,
-            ai_history_core::ContentHash::new(&after)
-        );
-    }
-
-    #[test]
-    fn test_binary_patch_inverse() {
-        let before = vec![0x00, 0x01, 0x02];
-        let after = vec![0x03, 0x04, 0x05];
-        let patch = BinaryPatch::new(&before, &after);
-        let inverse = patch.inverse();
-        // Inverse swaps the hashes
-        assert_eq!(inverse.before_blob_hash, patch.after_blob_hash);
-        assert_eq!(inverse.after_blob_hash, patch.before_blob_hash);
-    }
-
-    #[test]
-    fn test_binary_patch_no_unified_diff() {
-        let patch = BinaryPatch::new(b"old", b"new");
-        // BinaryPatch only stores hashes, no text diff
-        assert!(patch.before_blob_hash != patch.after_blob_hash);
-    }
-
-    #[test]
-    fn test_patch_validate_clean() {
-        let old_content = "line1\nline2\nline3\n";
-        let new_content = "line1\nmodified\nline3\n";
-        let patch = Patch::new(old_content.as_bytes(), new_content.as_bytes()).unwrap();
-
-        // Validate against original content should be clean
-        let result = patch.validate(old_content);
-        assert!(result.valid);
-        assert_eq!(result.result, ValidationResult::Clean);
-        assert!(result.errors.is_empty());
-    }
-
-    #[test]
-    fn test_patch_validate_stale() {
-        let old_content = "line1\nline2\nline3\n";
-        let new_content = "line1\nmodified\nline3\n";
-        let patch = Patch::new(old_content.as_bytes(), new_content.as_bytes()).unwrap();
-
-        // Validate against different content should be stale
-        let different_content = "something\nelse\n";
-        let result = patch.validate(different_content);
-        assert!(!result.valid);
-        match &result.result {
-            ValidationResult::Stale {
-                actual_hash,
-                expected_hash,
-                ..
-            } => {
-                assert_eq!(
-                    *actual_hash,
-                    ai_history_core::ContentHash::new(different_content.as_bytes())
-                );
-                assert_eq!(*expected_hash, patch.before_blob_hash);
-            }
-            _ => panic!("Expected Stale result"),
-        }
-    }
-
-    #[test]
-    fn test_patch_validate_dirty() {
-        let old_content = "line1\nline2\nline3\n";
-        let new_content = "line1\nmodified\nline3\n";
-        let patch = Patch::new(old_content.as_bytes(), new_content.as_bytes()).unwrap();
-
-        // Content that differs but patch might still apply
-        let dirty_content = "line1\nline2\nline3\ndifferent trailing\n";
-        let result = patch.validate(dirty_content);
-        // With similar content, patch might still succeed (depending on how similar)
-        // The key is we get a proper result back, not a crash
-        match &result.result {
-            ValidationResult::Dirty {
-                actual_hash,
-                expected_hash,
-                ..
-            } => {
-                assert_eq!(*expected_hash, patch.before_blob_hash);
-            }
-            _ => {} // Other results are valid too
-        }
-    }
-
-    #[test]
-    fn test_patch_validate_hash_mismatch_detected() {
-        let old_content = "original content";
-        let new_content = "modified content";
-        let patch = Patch::new(old_content.as_bytes(), new_content.as_bytes()).unwrap();
-
-        // Validate with wrong content
-        let wrong_content = "wrong content here";
-        let result = patch.validate(wrong_content);
-
-        match &result.result {
-            ValidationResult::Stale {
-                actual_hash,
-                expected_hash,
-            } => {
-                assert_ne!(*actual_hash, *expected_hash);
-                assert_eq!(*expected_hash, patch.before_blob_hash);
-            }
-            _ => panic!("Expected Stale result for hash mismatch"),
-        }
-    }
-}
+mod tests;

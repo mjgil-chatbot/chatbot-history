@@ -19,25 +19,22 @@
 //!
 //! ## Example Usage
 //!
-//! ```rust,ignore
-//! // Receive commands from FSM
-//! for action in result.actions {
-//!     match action {
-//!         OutputAction::CreateTurn { .. } => {
-//!             // Execute against event store
-//!         }
-//!         OutputAction::CaptureWorkspaceSnapshot { .. } => {
-//!             // Execute against snapshot system
-//!         }
-//!         // ... etc
-//!     }
+//! ```rust
+//! use ai_history_fsm::orchestrator::{CommandExecutor, CommandIterator, NullExecutor};
+//! use ai_history_fsm::OutputAction;
+//!
+//! let actions = [OutputAction::CancelPending];
+//! let mut executor = NullExecutor::new();
+//! for action in CommandIterator::new(&actions) {
+//!     assert!(executor.execute(action).success);
 //! }
 //! ```
 //!
 //! ## Guarantees
 //!
 //! The FSM itself makes no filesystem, database, or network calls. It is
-//! guaranteed to be pure and deterministic given the same inputs.
+//! declarative about effects. Some commands allocate fresh identifiers; callers
+//! execute returned actions through an explicit executor.
 
 use crate::output::OutputAction;
 

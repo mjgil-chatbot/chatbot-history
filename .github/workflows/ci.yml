@@ -4,6 +4,9 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   rust:
     runs-on: ubuntu-latest
@@ -14,8 +17,8 @@ jobs:
       - name: Check formatting
         run: cargo fmt --all --check
       - name: Check workspace
-        run: cargo check --workspace
+        run: cargo check --release --locked --workspace
       - name: Run tests
-        run: cargo test --workspace --release
+        run: cargo test --workspace --release --locked
       - name: Build docs
-        run: cargo doc --workspace --no-deps
+        run: cargo doc --release --locked --workspace --no-deps

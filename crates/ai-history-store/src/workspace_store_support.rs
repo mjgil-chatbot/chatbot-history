@@ -6,20 +6,78 @@ use std::fs;
 use std::path::Path;
 use std::time::Duration;
 
-pub(super) fn extract_manifest_blob_hashes(manifest_data: &str) -> Vec<String> {
-    let mut hashes = Vec::new();
-    let Ok(json) = serde_json::from_str::<Value>(manifest_data) else {
-        return hashes;
-    };
-    let Some(entries) = json.get("entries").and_then(|entries| entries.as_object()) else {
-        return hashes;
-    };
-    for entry in entries.values() {
-        if let Some(hash) = entry.get("blob_hash").and_then(|value| value.as_str()) {
-            hashes.push(hash.trim_start_matches("blob:").to_string());
-        }
+/// Initialize totals once for older stores, then maintain them on every SQL
+/// mutation, including migrations, garbage collection, and other connections.
+pub(super) fn initialize_blob_usage(conn: &mut Connection) -> CoreResult<()> {
+    let tx = conn
+        .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
+        .map_err(storage_err)?;
+    tx.execute_batch(
+        "CREATE TABLE IF NOT EXISTS blob_usage (
+            id INTEGER PRIMARY KEY CHECK (id = 1),
+            stored_bytes INTEGER NOT NULL
+         );",
+    )
+    .map_err(storage_err)?;
+    let initialized: bool = tx
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM blob_usage WHERE id = 1)",
+            [],
+            |row| row.get(0),
+        )
+        .map_err(storage_err)?;
+    if !initialized {
+        tx.execute(
+            "INSERT INTO blob_usage (id, stored_bytes)
+             SELECT 1, COALESCE(SUM(stored_size), 0) FROM blob_objects",
+            [],
+        )
+        .map_err(storage_err)?;
     }
-    hashes
+    tx.execute_batch(
+        "CREATE TRIGGER IF NOT EXISTS blob_usage_insert AFTER INSERT ON blob_objects
+         BEGIN UPDATE blob_usage SET stored_bytes = stored_bytes + NEW.stored_size WHERE id = 1; END;
+         CREATE TRIGGER IF NOT EXISTS blob_usage_delete AFTER DELETE ON blob_objects
+         BEGIN UPDATE blob_usage SET stored_bytes = stored_bytes - OLD.stored_size WHERE id = 1; END;
+         CREATE TRIGGER IF NOT EXISTS blob_usage_update AFTER UPDATE OF stored_size ON blob_objects
+         BEGIN UPDATE blob_usage SET stored_bytes = stored_bytes + NEW.stored_size - OLD.stored_size WHERE id = 1; END;",
+    ).map_err(storage_err)?;
+    tx.commit().map_err(storage_err)
+}
+
+pub(super) fn extract_manifest_blob_hashes(manifest_data: &str) -> CoreResult<Vec<String>> {
+    let json: Value = serde_json::from_str(manifest_data)
+        .map_err(|e| CoreError::Storage(format!("invalid manifest JSON: {}", e)))?;
+    let object = json
+        .as_object()
+        .ok_or_else(|| CoreError::Storage("manifest must be an object".into()))?;
+    let Some(entries) = object.get("entries") else {
+        return Ok(Vec::new());
+    };
+    let entries = entries
+        .as_object()
+        .ok_or_else(|| CoreError::Storage("manifest entries must be an object".into()))?;
+    entries
+        .values()
+        .map(|entry| {
+            let value = entry
+                .get("blob_hash")
+                .ok_or_else(|| CoreError::Storage("manifest entry is missing blob_hash".into()))?;
+            if let Some(raw) = value.as_str() {
+                let raw = raw.strip_prefix("blob:").unwrap_or(raw);
+                let hash = ai_history_core::ContentHash::from_hex(raw).map_err(|e| {
+                    CoreError::Storage(format!("invalid manifest blob hash: {}", e))
+                })?;
+                Ok(hash.to_hex())
+            } else {
+                let hash: ai_history_core::ContentHash = serde_json::from_value(value.clone())
+                    .map_err(|e| {
+                        CoreError::Storage(format!("invalid manifest blob hash: {}", e))
+                    })?;
+                Ok(hash.to_hex())
+            }
+        })
+        .collect()
 }
 
 pub(super) fn is_older_than_grace(raw: &str, grace: Duration) -> bool {

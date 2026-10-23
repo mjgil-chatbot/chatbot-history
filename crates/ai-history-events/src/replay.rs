@@ -269,11 +269,13 @@ impl ChatTranscript {
         match rebuilt {
             Some(r) => {
                 self.turns.len() == r.turns.len()
-                    && self
-                        .turns
-                        .iter()
-                        .zip(r.turns.iter())
-                        .all(|(a, b)| a.turn_id == b.turn_id && a.actor == b.actor)
+                    && self.turns.iter().zip(r.turns.iter()).all(|(a, b)| {
+                        a.turn_id == b.turn_id
+                            && a.actor == b.actor
+                            && a.user_message == b.user_message
+                            && a.assistant_message == b.assistant_message
+                            && a.tool_calls == b.tool_calls
+                    })
             }
             None => false,
         }

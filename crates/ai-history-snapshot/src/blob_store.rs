@@ -50,6 +50,11 @@ impl BlobStore {
 
         // Check if already exists (deduplication)
         if self.has(&hash) {
+            if !self.verify(&hash)? {
+                return Err(CoreError::Filesystem(
+                    "Existing blob is missing or corrupted".into(),
+                ));
+            }
             return Ok(hash);
         }
 

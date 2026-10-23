@@ -30,6 +30,14 @@ The design is split across 11 crates:
 | `ai-history-cli` | CLI command surface |
 | `ai-history-testkit` | Shared fixtures, builders, fakes, and CI-oriented validation helpers |
 
+Snapshot scanners prune hidden and ignored directories before traversal. Callers
+can set `ScannerConfig::max_entries` and `max_total_bytes` to bound a scan;
+exceeding either limit or failing a blob write returns an error rather than an
+incomplete manifest. External blob quota checks use a persisted byte total,
+initialized once for existing stores and maintained by SQL triggers through
+writes, migration, and deletion. New writes check quota and insert metadata in
+one write transaction.
+
 ## Public Docs
 
 - `docs/design.md`: architecture, crate boundaries, lifecycle rules, and release sign-off requirements
