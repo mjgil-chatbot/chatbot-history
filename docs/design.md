@@ -4,6 +4,24 @@
 
 The AI History System provides persistent, branching, rollback-capable history for AI coding assistant interactions. It combines event sourcing with content-addressed storage to maintain complete audit trails of conversations, file changes, and tool executions.
 
+## Implementation notes
+
+Snapshot scanners prune ignored directories before descending and expose entry
+and byte limits through `ScannerConfig`. A scan reports traversal and object-write
+errors before handing a manifest to its caller. Symlink validation uses the
+link's containing directory and the canonical workspace root.
+
+The SQLite adapter stores an external-object byte total and checks it inside the
+write transaction. SQLite transaction scopes restore prior state on errors.
+Restore and garbage collection validate live paths and object bytes. CLI
+acceptance tests exercise the durable state through isolated workspaces.
+
+Transcript replay keeps the message count and version in the materialized view.
+The [Dafny model](../proof/README.md) and Rust integration tests verify batch
+composition against the replay contract. The replay model treats message
+payloads as opaque values.
+
+
 ## Goals
 
 1. **Complete History Preservation** - Never lose conversation history or file changes

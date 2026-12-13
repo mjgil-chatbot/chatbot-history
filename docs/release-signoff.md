@@ -10,10 +10,29 @@ Local validation and GitHub Actions should run the same commands:
 
 ```bash
 cargo fmt --all --check
-cargo check --release --workspace
-cargo test --workspace --release
-cargo doc --release --workspace --no-deps
+cargo check --release --locked --workspace
+cargo test --workspace --release --locked
+cargo doc --release --locked --workspace --no-deps
 ```
+
+## Coverage and replay proof
+
+Run the extended coverage suite through a configured lightweight MCP server.
+Use a fresh run identifier and retain its native exits and coverage reports.
+
+```sh
+python3 scripts/coverage/mcp.py --config "$LIGHTWEIGHT_MCP_CONFIG" \
+  --name "release-$RUN_ID" -- python3 scripts/coverage/ci.py run \
+  --run-id "release-$RUN_ID" --prove-failures
+dafny verify proof/TranscriptReplay.dfy
+```
+
+The extended gate uses Rust 1.94.1, cargo-llvm-cov 0.9.1, and Python 3.11+.
+It checks native and production line coverage independently at 91%. The
+[coverage inventory](coverage-source-inventory-2026-10-25.json) records source
+classification and hashes. The [replay proof](../proof/README.md) uses Dafny
+4.11.0. The supported verification scope is the platform named in the run
+receipt.
 
 ## Sign-Off Criteria
 
