@@ -3,7 +3,9 @@ use super::*;
 impl SqliteStore {
     /// Create a new branch
     pub fn create_branch(&self, branch: &BranchInfo) -> CoreResult<()> {
-        let ancestry_json = serde_json::to_string(&branch.ancestry).unwrap_or("[]".to_string());
+        let ancestry = self.resolve_ancestry(branch)?;
+        let ancestry_json = serde_json::to_string(&ancestry)
+            .map_err(|e| CoreError::Serialization(e.to_string()))?;
         self.conn
             .execute(
                 "INSERT INTO branches (id, session_id, name, parent_branch_id, created_from_turn_id, head_turn_id, ancestry, protected, archived, abandoned_future, created_at)
@@ -23,6 +25,29 @@ impl SqliteStore {
             )
             .map_err(|e| CoreError::Storage(e.to_string()))?;
         Ok(())
+    }
+
+    /// Compute the full ancestor chain for a new branch: the parent, then the
+    /// parent's ancestors in order. Rejects cycles and missing parents.
+    fn resolve_ancestry(&self, branch: &BranchInfo) -> CoreResult<Vec<BranchId>> {
+        let mut ancestry = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        seen.insert(branch.id);
+        let mut current = branch.parent_branch_id;
+        while let Some(parent_id) = current {
+            if !seen.insert(parent_id) {
+                return Err(CoreError::Validation(format!(
+                    "Branch ancestry cycle detected at {}",
+                    parent_id
+                )));
+            }
+            ancestry.push(parent_id);
+            current = match self.get_branch(parent_id)? {
+                Some(parent) => parent.parent_branch_id,
+                None => None,
+            };
+        }
+        Ok(ancestry)
     }
 
     /// Get a branch by ID
@@ -116,15 +141,29 @@ impl SqliteStore {
     pub fn delete_branch(
         &self,
         branch_id: BranchId,
-        _active_branch_id: BranchId,
+        active_branch_id: BranchId,
     ) -> CoreResult<()> {
         // Check if this is the active branch - if so, reject
+        if branch_id == active_branch_id {
+            return Err(CoreError::Validation(
+                "Cannot delete the active branch".to_string(),
+            ));
+        }
         let branch = self.get_branch(branch_id)?;
         if let Some(b) = branch {
             // Cannot delete protected branches
             if b.protected {
                 return Err(CoreError::Validation(
                     "Cannot delete protected branch".to_string(),
+                ));
+            }
+            // Fall back to the explicit-active state only when a session
+            // has recorded one; `create_session`'s placeholder id is not an
+            // active branch by itself.
+            let active = self.get_explicit_active_branch_id(b.session_id)?;
+            if active == Some(branch_id) {
+                return Err(CoreError::Validation(
+                    "Cannot delete the active branch".to_string(),
                 ));
             }
         }
@@ -144,6 +183,25 @@ impl SqliteStore {
         match branch {
             Some(b) => Ok(b.ancestry),
             None => Ok(Vec::new()),
+        }
+    }
+}
+
+impl SqliteStore {
+    /// Explicitly recorded active branch (no "main" name fallback).
+    pub(crate) fn get_explicit_active_branch_id(
+        &self,
+        session_id: SessionId,
+    ) -> CoreResult<Option<BranchId>> {
+        let mut stmt = self
+            .conn
+            .prepare("SELECT value FROM app_state WHERE key = ?1")
+            .map_err(|e| CoreError::Storage(e.to_string()))?;
+        let key = format!("active_branch_id:{}", session_id);
+        match stmt.query_row(params![key], |row| read_id(row, 0)) {
+            Ok(value) => Ok(Some(value)),
+            Err(rusqlite::Error::QueryReturnedNoRows) => Ok(None),
+            Err(e) => Err(CoreError::Storage(e.to_string())),
         }
     }
 }

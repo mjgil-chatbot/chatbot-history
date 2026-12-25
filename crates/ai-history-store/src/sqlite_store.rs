@@ -133,6 +133,8 @@ pub struct Transaction<'a> {
 
 mod blobs;
 mod branches;
+mod export_support;
+pub use export_support::{BlobRow, EventRow};
 mod checkpoints;
 mod context;
 mod cursor;

@@ -442,6 +442,7 @@ mod test_event_checksums {
             workspace_root: "/test".to_string(),
             timestamp: Timestamp::now(),
         });
-        assert!(event.verify_checksum());
+        assert!(event.verify_checksum(&event.checksum()));
+        assert!(!event.verify_checksum(&"0".repeat(64)));
     }
 }

@@ -469,8 +469,8 @@ mod tests {
 
         let ancestry = store.get_branch_ancestry(branch3).unwrap();
         assert_eq!(ancestry.len(), 2);
-        assert_eq!(ancestry[0], branch1);
-        assert_eq!(ancestry[1], branch2);
+        assert_eq!(ancestry[0], branch2);
+        assert_eq!(ancestry[1], branch1);
     }
 
     #[test]
@@ -1550,7 +1550,8 @@ mod tests {
         assert!(branch.is_some());
 
         // Delete the branch
-        store.delete_branch(branch_id, branch_id).unwrap();
+        // create_session assigns a synthetic active_branch, so only the explicit argument protects it
+        store.delete_branch(branch_id, BranchId::new()).unwrap();
 
         // Verify branch no longer exists
         let branch = store.get_branch(branch_id).unwrap();
@@ -1581,7 +1582,7 @@ mod tests {
             .unwrap();
 
         // Deleting protected branch should fail
-        let result = store.delete_branch(branch_id, branch_id);
+        let result = store.delete_branch(branch_id, BranchId::new());
         assert!(result.is_err());
 
         // Verify branch still exists
@@ -1634,7 +1635,7 @@ mod tests {
 
         // Try to delete parent branch that has a child
         // Implementation may cascade delete or reject
-        let result = store.delete_branch(parent_branch_id, parent_branch_id);
+        let result = store.delete_branch(parent_branch_id, BranchId::new());
         assert!(result.is_ok() || result.is_err()); // Accept either behavior
     }
 
@@ -1738,7 +1739,7 @@ mod tests {
         assert!(turn.is_some());
 
         // Delete the branch
-        store.delete_branch(branch_id, branch_id).unwrap();
+        store.delete_branch(branch_id, BranchId::new()).unwrap();
 
         // Turn should no longer exist (cascade delete)
         let turn = store.get_turn(turn_id).unwrap();
@@ -2467,7 +2468,7 @@ mod tests {
             .unwrap();
 
         // Delete branch
-        store1.delete_branch(branch_id, branch_id).unwrap();
+        store1.delete_branch(branch_id, BranchId::new()).unwrap();
 
         // Verify deleted
         let branch = store1.get_branch(branch_id).unwrap();
@@ -2992,7 +2993,7 @@ mod tests {
         assert_eq!(messages.len(), 1);
 
         // Delete branch (should cascade to turn and messages)
-        store.delete_branch(branch_id, branch_id).unwrap();
+        store.delete_branch(branch_id, BranchId::new()).unwrap();
 
         // Turn deleted
         let turn = store.get_turn(turn_id).unwrap();
@@ -3056,7 +3057,7 @@ mod tests {
         assert_eq!(snapshots.len(), 1);
 
         // Delete branch (use branch_id directly since no app_state entry exists)
-        store.delete_branch(branch_id, branch_id).unwrap();
+        store.delete_branch(branch_id, BranchId::new()).unwrap();
 
         // Context snapshots deleted (cascade with turn)
         let snapshots = store.get_context_snapshots_for_turn(turn_id).unwrap();

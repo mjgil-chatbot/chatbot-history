@@ -180,12 +180,14 @@ impl Event {
         hex::encode(hasher.finalize())
     }
 
-    /// Verify tamper detection - same content should produce same checksum
-    pub fn verify_checksum(&self) -> bool {
-        // The checksum is computed from canonical JSON, so re-computing should yield same result
-        let computed = self.checksum();
-        // This is a self-verification method - in practice would compare stored vs computed
-        !computed.is_empty()
+    /// Verify tamper detection against a stored checksum.
+    pub fn verify_checksum(&self, stored: &str) -> bool {
+        stored == self.checksum()
+    }
+
+    /// Verify a stored chain checksum that includes the previous event's hash.
+    pub fn verify_checksum_chain(&self, previous_checksum: Option<&str>, stored: &str) -> bool {
+        stored == self.checksum_chain(previous_checksum)
     }
 
     /// Get sequence number (placeholder - would be set by event store)
@@ -1678,10 +1680,12 @@ mod checksum_tests {
             timestamp: Timestamp::now(),
         });
 
+        let stored = event.checksum();
         assert!(
-            event.verify_checksum(),
+            event.verify_checksum(&stored),
             "Fresh event should pass checksum verification"
         );
+        assert!(!event.verify_checksum(&"f".repeat(64)));
     }
 }
 
@@ -1723,11 +1727,13 @@ mod tamper_detection_tests {
             timestamp: Timestamp::now(),
         });
 
-        // Fresh event passes verification
+        // Fresh event passes verification; a mismatching stored value fails
+        let stored = event.checksum();
         assert!(
-            event.verify_checksum(),
+            event.verify_checksum(&stored),
             "New event must have valid checksum"
         );
+        assert!(!event.verify_checksum(&"a".repeat(64)));
     }
 
     /// Verify checksum chain detects sequence tampering

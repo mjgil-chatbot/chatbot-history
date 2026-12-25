@@ -121,7 +121,8 @@ mod tests {
             actor: Actor::User,
             timestamp: Timestamp::now(),
         });
-        assert!(event.verify_checksum());
+        assert!(event.verify_checksum(&event.checksum()));
+        assert!(!event.verify_checksum(&"0".repeat(64)));
     }
 
     #[test]
@@ -252,7 +253,8 @@ mod tests {
 
         for event in all_events {
             assert!(!event.event_type().is_empty());
-            assert!(event.verify_checksum());
+            assert!(event.verify_checksum(&event.checksum()));
+        assert!(!event.verify_checksum(&"0".repeat(64)));
         }
     }
 

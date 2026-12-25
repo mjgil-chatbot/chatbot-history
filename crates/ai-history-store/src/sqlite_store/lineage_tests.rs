@@ -68,3 +68,77 @@ fn branch_lineage_flags_and_cascade_deletion_survive_reopen() {
         .unwrap()
         .is_empty());
 }
+
+#[test]
+fn branch_ancestry_chain_is_persisted_and_active_branch_is_protected() {
+    use crate::sqlite_store::SqliteStore;
+    use crate::traits::{BranchInfo, SessionStore};
+    use ai_history_core::{BranchId, SessionId};
+
+    let store = SqliteStore::in_memory().unwrap();
+    let session = SessionId::new();
+    store.create_session(session, "/workspace").unwrap();
+    let main = BranchId::new();
+    store
+        .create_branch(&BranchInfo {
+            id: main,
+            session_id: session,
+            name: "main".into(),
+            parent_branch_id: None,
+            created_from_turn_id: None,
+            head_turn_id: None,
+            ancestry: vec![],
+            protected: false,
+            archived: false,
+            abandoned_future: false,
+            created_at: "2026-01-01T00:00:00Z".into(),
+        })
+        .unwrap();
+    let child = BranchId::new();
+    store
+        .create_branch(&BranchInfo {
+            id: child,
+            session_id: session,
+            name: "child".into(),
+            parent_branch_id: Some(main),
+            created_from_turn_id: None,
+            head_turn_id: None,
+            ancestry: vec![],
+            protected: false,
+            archived: false,
+            abandoned_future: false,
+            created_at: "2026-01-01T00:00:01Z".into(),
+        })
+        .unwrap();
+    let grandchild = BranchId::new();
+    store
+        .create_branch(&BranchInfo {
+            id: grandchild,
+            session_id: session,
+            name: "grandchild".into(),
+            parent_branch_id: Some(child),
+            created_from_turn_id: None,
+            head_turn_id: None,
+            ancestry: vec![],
+            protected: false,
+            archived: false,
+            abandoned_future: false,
+            created_at: "2026-01-01T00:00:02Z".into(),
+        })
+        .unwrap();
+
+    assert_eq!(store.get_branch(child).unwrap().unwrap().ancestry, vec![main]);
+    assert_eq!(
+        store.get_branch(grandchild).unwrap().unwrap().ancestry,
+        vec![child, main]
+    );
+    assert_eq!(store.get_branch_ancestry(grandchild).unwrap(), vec![child, main]);
+
+    let err = store.delete_branch(main, main);
+    assert!(err.is_err(), "active branch deletion must be rejected");
+    store.set_active_branch_id(session, main).unwrap();
+    let err = store.delete_branch(main, child);
+    assert!(err.is_err(), "session's active branch must be protected too");
+    store.delete_branch(child, main).unwrap();
+    assert!(store.get_branch(child).unwrap().is_none());
+}

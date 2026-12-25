@@ -195,3 +195,51 @@ fn test_verify_returns_error_for_nonexistent_checkpoint() {
     });
     assert!(result.is_err());
 }
+
+#[test]
+fn test_export_and_import_round_trip_preserves_events() {
+    let mut ctx = TestContext::new();
+    let session_id = ctx.create_session();
+    let branch_id = ctx.create_main_branch(session_id);
+    ctx.store
+        .append_events(
+            session_id,
+            branch_id,
+            &[ai_history_events::Event::SessionCreated(
+                ai_history_events::SessionCreatedData {
+                    session_id,
+                    workspace_root: "/workspace".to_string(),
+                    timestamp: ai_history_core::Timestamp::now(),
+                },
+            )],
+        )
+        .unwrap();
+
+    let export_path = ctx.output_path("roundtrip.json");
+    ctx.run(&Commands::Export {
+        output: export_path.clone(),
+        include_blobs: false,
+    })
+    .unwrap();
+
+    let package: ai_history_core::export::ExportPackage = serde_json::from_str(
+        &std::fs::read_to_string(&export_path).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(package.events.len(), 1);
+    assert_ne!(package.events[0].actor, "unknown");
+    assert!(package.events[0].checksum.len() == 64);
+
+    let mut target = TestContext::new();
+    let imported = target
+        .run(&Commands::Import {
+            input: export_path.clone(),
+            session_id: None,
+        })
+        .unwrap();
+    assert!(imported.contains("Import successful"));
+    let events = target.store.get_events(session_id).unwrap();
+    assert_eq!(events.len(), 1);
+    let sessions = target.store.list_sessions().unwrap();
+    assert!(sessions.iter().any(|s| s.id == session_id));
+}

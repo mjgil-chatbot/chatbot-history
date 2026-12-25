@@ -1,10 +1,11 @@
 use ai_history_core::export::{
-    BranchExport, CheckpointExport, EventExport, ExportPackage, Exporter, Importer, SessionExport,
+    BlobExport, BranchExport, CheckpointExport, EventExport, ExportPackage, Exporter, Importer,
+    ManifestExport, SessionExport,
 };
 use ai_history_core::gc::{GcExecutor, GcOptions};
 use ai_history_core::recovery::{RecoveryExecutor, RecoveryReport, RecoveryResult};
-use ai_history_core::{BranchId, CheckpointId};
-use ai_history_store::sqlite_store::SqliteStore;
+use ai_history_core::{BlobId, BranchId, CheckpointId, SessionId};
+use ai_history_store::sqlite_store::{BlobRow, EventRow, SqliteStore};
 use ai_history_store::StoreIntegrityScanner;
 use std::fs::File;
 use std::io::{Read, Write};
@@ -115,7 +116,7 @@ pub(super) fn recover(execute: bool, store: &mut SqliteStore) -> Result<String, 
 
 pub(super) fn export(
     output: &str,
-    _include_blobs: bool,
+    include_blobs: bool,
     store: &mut SqliteStore,
 ) -> Result<String, String> {
     let sessions = store
@@ -124,9 +125,8 @@ pub(super) fn export(
 
     let mut branches = Vec::new();
     let mut checkpoints = Vec::new();
-    let manifests = Vec::new();
+    let mut manifests = Vec::new();
     let mut events = Vec::new();
-    let blobs = Vec::new();
 
     for session in &sessions {
         let session_branches = store
@@ -158,25 +158,80 @@ pub(super) fn export(
             });
         }
 
-        let session_events = store
-            .get_events_since(session.id, 0)
-            .map_err(|e| format!("Failed to get events: {}", e))?;
-        for (index, event) in session_events.iter().enumerate() {
+        let session_manifests = store
+            .list_manifests(session.id)
+            .map_err(|e| format!("Failed to list manifests: {}", e))?;
+        for manifest in session_manifests {
+            manifests.push(ManifestExport {
+                id: manifest.id,
+                session_id: manifest.session_id,
+                checkpoint_id: manifest.checkpoint_id,
+                manifest_data: manifest.manifest_data,
+                created_at: manifest.created_at,
+            });
+        }
+
+        let event_rows = store
+            .list_event_rows(session.id)
+            .map_err(|e| format!("Failed to list events: {}", e))?;
+        for (index, row) in event_rows.iter().enumerate() {
+            let branch_id = row
+                .branch_id
+                .parse::<BranchId>()
+                .map_err(|_| format!("Invalid branch id on event row: {}", row.branch_id))?;
+            let turn_id = match row.turn_id.as_deref() {
+                Some(raw) => Some(
+                    raw.parse::<ai_history_core::TurnId>()
+                        .map_err(|_| format!("Invalid turn id on event row: {}", raw))?,
+                ),
+                None => None,
+            };
             events.push(EventExport {
                 id: index,
                 session_id: session.id,
-                branch_id: BranchId::default(),
-                turn_id: event.get_turn_id(),
-                sequence_num: event.sequence(),
-                event_type: format!("{:?}", event.event_type()),
-                event_data: serde_json::to_string(event).unwrap_or_default(),
-                causation_id: None,
-                correlation_id: None,
-                actor: "unknown".to_string(),
-                checksum: event.checksum(),
-                created_at: chrono::Utc::now().to_rfc3339(),
+                branch_id,
+                turn_id,
+                sequence_num: row.sequence_num,
+                event_type: row.event_type.clone(),
+                event_data: row.event_data.clone(),
+                causation_id: row.causation_id.clone(),
+                correlation_id: row.correlation_id.clone(),
+                actor: row.actor.clone(),
+                checksum: row.checksum.clone(),
+                created_at: row.created_at.clone(),
             });
         }
+    }
+
+    let blob_rows = if include_blobs {
+        store
+            .list_blob_rows()
+            .map_err(|e| format!("Failed to list blobs: {}", e))?
+    } else {
+        Vec::new()
+    };
+    let mut blobs = Vec::new();
+    for row in blob_rows {
+        let session_id = row
+            .session_id
+            .as_deref()
+            .and_then(|id| id.parse::<SessionId>().ok())
+            .or_else(|| sessions.first().map(|session| session.id));
+        let Some(session_id) = session_id else {
+            continue;
+        };
+        let blob_id = row
+            .id
+            .parse::<BlobId>()
+            .map_err(|_| format!("Invalid blob id: {}", row.id))?;
+        blobs.push(BlobExport {
+            id: blob_id,
+            session_id,
+            hash: row.hash.clone(),
+            size: row.size,
+            content: row.content.clone(),
+            created_at: row.created_at.clone(),
+        });
     }
 
     let exporter = Exporter::new();
@@ -219,19 +274,21 @@ pub(super) fn export(
         .map_err(|e| format!("Failed to write export file: {}", e))?;
 
     Ok(format!(
-        "Exported {} sessions, {} branches, {} checkpoints, {} events to {}",
+        "Exported {} sessions, {} branches, {} checkpoints, {} manifests, {} events, {} blobs to {}",
         package.sessions.len(),
         package.branches.len(),
         package.checkpoints.len(),
+        package.manifests.len(),
         package.events.len(),
+        package.blobs.len(),
         output
     ))
 }
 
 pub(super) fn import(
     input: &str,
-    _session_id: Option<&String>,
-    _store: &mut SqliteStore,
+    session_id: Option<&String>,
+    store: &mut SqliteStore,
 ) -> Result<String, String> {
     let mut file = File::open(input).map_err(|e| format!("Failed to open import file: {}", e))?;
     let mut contents = String::new();
@@ -261,12 +318,169 @@ pub(super) fn import(
         ));
     }
 
+    let target_session_filter = session_id
+        .map(|raw| raw.parse::<SessionId>().map_err(|_| format!("Invalid session ID: {}", raw)))
+        .transpose()?;
+
+    for session in &package.sessions {
+        if target_session_filter.is_some_and(|filter| filter != session.id) {
+            continue;
+        }
+        if store
+            .get_session(session.id)
+            .map_err(|e| format!("Failed to inspect session {}: {}", session.id, e))?
+            .is_none()
+        {
+            store
+                .create_session(session.id, &session.workspace_root)
+                .map_err(|e| format!("Failed to import session {}: {}", session.id, e))?;
+        }
+    }
+
+    let imported_sessions: Vec<SessionId> = package
+        .sessions
+        .iter()
+        .filter(|session| target_session_filter.is_none_or(|filter| filter == session.id))
+        .map(|session| session.id)
+        .collect();
+
+    for branch in &package.branches {
+        if !imported_sessions.contains(&branch.session_id) {
+            continue;
+        }
+        if store
+            .get_branch(branch.id)
+            .map_err(|e| format!("Failed to inspect branch {}: {}", branch.id, e))?
+            .is_some()
+        {
+            continue;
+        }
+        store
+            .create_branch(&ai_history_store::BranchInfo {
+                id: branch.id,
+                session_id: branch.session_id,
+                name: branch.name.clone(),
+                parent_branch_id: branch.parent_branch_id,
+                created_from_turn_id: None,
+                head_turn_id: branch.head_turn_id,
+                ancestry: Vec::new(),
+                protected: false,
+                archived: false,
+                abandoned_future: false,
+                created_at: branch.created_at.clone(),
+            })
+            .map_err(|e| format!("Failed to import branch {}: {}", branch.id, e))?;
+    }
+
+    for checkpoint in &package.checkpoints {
+        if !imported_sessions.contains(&checkpoint.session_id) {
+            continue;
+        }
+        if store
+            .get_checkpoint(checkpoint.id)
+            .map_err(|e| format!("Failed to inspect checkpoint {}: {}", checkpoint.id, e))?
+            .is_some()
+        {
+            continue;
+        }
+        store
+            .create_manifest(&ai_history_store::ManifestInfo {
+                id: checkpoint.manifest_id,
+                session_id: checkpoint.session_id,
+                checkpoint_id: checkpoint.id,
+                manifest_data: "{}".to_string(),
+                created_at: checkpoint.created_at.clone(),
+            })
+            .ok();
+        store
+            .create_checkpoint(&ai_history_store::CheckpointInfo {
+                id: checkpoint.id,
+                session_id: checkpoint.session_id,
+                branch_id: checkpoint.branch_id,
+                turn_id: checkpoint.turn_id,
+                manifest_id: checkpoint.manifest_id,
+                reason: checkpoint.reason.clone(),
+                created_at: checkpoint.created_at.clone(),
+            })
+            .map_err(|e| format!("Failed to import checkpoint {}: {}", checkpoint.id, e))?;
+    }
+
+    for manifest in &package.manifests {
+        if !imported_sessions.contains(&manifest.session_id) {
+            continue;
+        }
+        if store
+            .get_manifest(manifest.id)
+            .map_err(|e| format!("Failed to inspect manifest {}: {}", manifest.id, e))?
+            .is_some()
+        {
+            continue;
+        }
+        store
+            .create_manifest(&ai_history_store::ManifestInfo {
+                id: manifest.id,
+                session_id: manifest.session_id,
+                checkpoint_id: manifest.checkpoint_id,
+                manifest_data: manifest.manifest_data.clone(),
+                created_at: manifest.created_at.clone(),
+            })
+            .map_err(|e| format!("Failed to import manifest {}: {}", manifest.id, e))?;
+    }
+
+    let mut events_imported = 0usize;
+    for event in &package.events {
+        if !imported_sessions.contains(&event.session_id) {
+            continue;
+        }
+        let row = EventRow {
+            sequence_num: event.sequence_num,
+            branch_id: event.branch_id.to_string(),
+            event_type: event.event_type.clone(),
+            event_data: event.event_data.clone(),
+            actor: event.actor.clone(),
+            checksum: event.checksum.clone(),
+            created_at: event.created_at.clone(),
+            causation_id: event.causation_id.clone(),
+            correlation_id: event.correlation_id.clone(),
+            turn_id: event.turn_id.map(|turn| turn.to_string()),
+        };
+        match store.insert_event_row(event.session_id, &row) {
+            Ok(()) => events_imported += 1,
+            Err(error) => {
+                return Err(format!(
+                    "Failed to import event {} at sequence {}: {}",
+                    event.id, event.sequence_num, error
+                ))
+            }
+        }
+    }
+
+    let mut blobs_imported = 0usize;
+    for blob in &package.blobs {
+        if !imported_sessions.contains(&blob.session_id) {
+            continue;
+        }
+        store
+            .insert_blob_row(&BlobRow {
+                id: blob.id.to_string(),
+                session_id: Some(blob.session_id.to_string()),
+                hash: blob.hash.clone(),
+                size: blob.size,
+                content: blob.content.clone(),
+                created_at: blob.created_at.clone(),
+            })
+            .map_err(|e| format!("Failed to import blob {}: {}", blob.id, e))?;
+        blobs_imported += 1;
+    }
+
     Ok(format!(
-        "Import successful: {} sessions, {} branches, {} checkpoints, {} events verified.",
-        package.sessions.len(),
+        "Import successful: {} sessions, {} branches, {} checkpoints, {} manifests, {} events, {} blobs imported.",
+        imported_sessions.len(),
         package.branches.len(),
         package.checkpoints.len(),
-        package.events.len()
+        package.manifests.len(),
+        events_imported,
+        blobs_imported
     ))
 }
 
